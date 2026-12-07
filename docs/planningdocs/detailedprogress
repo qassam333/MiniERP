@@ -1,0 +1,343 @@
+﻿# Detailed Progress Log
+
+This file records what was implemented, why it was implemented, and a line-by-line explanation of the code added during Milestone 1 completion and Milestone 2.
+
+Scope note:
+- Generated EF migration designer/snapshot files are explained by section because they are tool-generated and extremely large.
+- Hand-written source files are explained line by line.
+
+---
+
+## Commit `5a687c6` — `chore: add dotnet-ef local tool manifest`
+
+### `dotnet-tools.json`
+- `{` — Starts the JSON manifest file.
+- `  "version": 1,` — Uses manifest schema version 1 (the .NET local tool manifest format).
+- `  "isRoot": true,` — Marks this manifest as the root manifest for the repository.
+- `  "tools": {` — Begins the tools map.
+- `    "dotnet-ef": {` — Registers the Entity Framework Core CLI tool.
+- `      "version": "10.0.0",` — Pins the tool version so migrations are generated consistently across machines.
+- `      "commands": [` — Declares command names exposed by the tool.
+- `        "dotnet-ef"` — Allows running `dotnet tool run dotnet-ef ...`.
+- `      ],` — Ends commands list.
+- `      "rollForward": false` — Prevents automatic roll-forward; exact version keeps migrations reproducible.
+- `    }` — Ends dotnet-ef tool entry.
+- `  }` — Ends tools map.
+- `}` — Ends JSON file.
+
+Reason: M1 required EF Core migrations. A local tool manifest makes migration commands repeatable and avoids depending on a globally installed EF version.
+
+---
+
+## Commit `168fc77` — `feat(system): add initial EF Core migration and migrate-on-startup bootstrap`
+
+### `src/MiniERP.Infrastructure/Persistence/MiniErpDbContextFactory.cs`
+- `using Microsoft.EntityFrameworkCore;` — Imports EF Core APIs for DbContext options.
+- `using Microsoft.EntityFrameworkCore.Design;` — Imports `IDesignTimeDbContextFactory<T>` used by `dotnet ef` at design time.
+- `using MiniERP.Infrastructure.Persistence;` (namespace context) — Keeps factory in the persistence namespace near the DbContext.
+- `namespace MiniERP.Infrastructure.Persistence;` — Declares the file namespace.
+- `public sealed class MiniErpDbContextFactory : IDesignTimeDbContextFactory<MiniErpDbContext>` — Defines a sealed factory EF tooling can discover; sealed because it is not meant for inheritance.
+- `{` — Opens class.
+- `    public MiniErpDbContext CreateDbContext(string[] args)` — Required factory method; EF CLI calls this to create the context without running the web host.
+- `    {` — Opens method.
+- `        var optionsBuilder = new DbContextOptionsBuilder<MiniErpDbContext>();` — Creates a builder for context options.
+- `        var connectionString = Environment.GetEnvironmentVariable("MINIERP_CONNECTIONSTRING")` — Reads connection string from environment variable first, allowing CI/dev overrides.
+- `            ?? "Server=(localdb)\\MSSQLLocalDB;Database=MiniERP;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";` — Falls back to local SQL Server LocalDB default for developer convenience.
+- `        optionsBuilder.UseSqlServer(connectionString, sql =>` — Configures SQL Server provider.
+- `            sql.MigrationsAssembly(typeof(MiniErpDbContext).Assembly.FullName));` — Ensures migrations are stored in the Infrastructure assembly where the DbContext lives.
+- `        return new MiniErpDbContext(optionsBuilder.Options);` — Constructs the DbContext with configured options.
+- `    }` — Ends method.
+- `}` — Ends class.
+
+Reason: `dotnet ef migrations add` needs a reliable way to construct the DbContext. The factory avoids design-time failures and keeps migration generation independent of web startup side effects.
+
+### `src/MiniERP.Web/Infrastructure/WebAppBootstrap.cs`
+- `using Microsoft.EntityFrameworkCore;` — Provides `MigrateAsync()`.
+- `using MiniERP.Infrastructure.Persistence;` — Gives access to `MiniErpDbContext`.
+- `using MiniERP.Web.Infrastructure;` — Accesses seeder namespace members (same namespace, explicit for clarity).
+- `namespace MiniERP.Web;` — Places bootstrap in web root namespace for simple Program.cs usage.
+- `public static class WebAppBootstrap` — Static helper; no state needed.
+- `{` — Opens class.
+- `    public static async Task InitializeDatabaseAsync(WebApplication app)` — Async initialization entry point called from Program.cs.
+- `    {` — Opens method.
+- `        using var scope = app.Services.CreateScope();` — Creates a DI scope because DbContext/seeder services are scoped.
+- `        var db = scope.ServiceProvider.GetRequiredService<MiniErpDbContext>();` — Resolves DbContext from scoped provider.
+- `        if (app.Environment.EnvironmentName == "Testing")` — Detects integration-test environment.
+- `        {` — Opens testing branch.
+- `            await db.Database.EnsureCreatedAsync();` — Uses in-memory compatible schema creation for tests (migrations are SQL Server specific; tests use EF InMemory).
+- `            return;` — Stops bootstrap; tests seed explicitly.
+- `        }` — Ends testing branch.
+- `        if (!app.Environment.IsDevelopment())` — Guards automatic migration/seeding outside development.
+- `            return;` — Avoids surprising schema changes in production.
+- `        await db.Database.MigrateAsync();` — Applies pending migrations in development so the DB schema matches code.
+- `        await MiniErpWebSeeder.SeedAsync(scope.ServiceProvider);` — Seeds baseline system data after schema is current.
+- `    }` — Ends method.
+- `}` — Ends class.
+
+Reason: M1 required replacing `EnsureCreated` with migrations. The testing exception is deliberate because the test harness uses EF InMemory and should remain isolated.
+
+### `src/MiniERP.Infrastructure/Persistence/Migrations/20261207135244_InitialSystem.cs` (generated, explained by section)
+- File header / `#nullable disable` — Standard EF migration output.
+- `Up(MigrationBuilder migrationBuilder)` — Contains schema-creation operations.
+- `migrationBuilder.EnsureSchema(name: "System")` — Creates the System schema for foundation tables.
+- `CreateTable("Companies"...)` — Creates company/legal-entity table with audit columns and rowversion.
+- `CreateTable("AuditLogs"...)` — Creates audit trail table.
+- `CreateTable("Roles"/"Users"/Identity tables...)` — Creates ASP.NET Identity tables mapped to System schema.
+- `CreateTable("NumberSequences"...)` — Creates per-company numbering table.
+- `CreateTable("UserCompanies"...)` — Creates user-to-company assignment table.
+- Index creation statements — Enforce uniqueness (`DataAreaId`, company+sequence, user+company) and query support.
+- Foreign key statements — Enforce referential integrity for identity and company ownership.
+- `Down(...)` — Drops created tables/schemas in reverse dependency order.
+
+Reason: This is the first real schema baseline for Milestone 1.
+
+
+---
+
+## Commit `8de47b0` — `feat(system): add audit logging save-changes interceptor`
+
+### `src/MiniERP.Infrastructure/Auditing/AuditingSaveChangesInterceptor.cs`
+- `using Microsoft.EntityFrameworkCore;` — Imports EF Core types like `EntityState` and `DbContext`.
+- `using Microsoft.EntityFrameworkCore.Diagnostics;` — Imports `SaveChangesInterceptor` base class and event data types.
+- `using MiniERP.Application.Common.Interfaces;` — Imports current user/company/date abstractions (keeps infrastructure depending on application contracts).
+- `using MiniERP.Domain.Common;` — Imports `AuditableEntity` and `CompanyEntity` base types.
+- `using MiniERP.Domain.Entities.System;` — Imports `AuditLog` and `Company` entities.
+- `namespace MiniERP.Infrastructure.Auditing;` — Places interceptor in infrastructure auditing namespace.
+- `public sealed class AuditingSaveChangesInterceptor : SaveChangesInterceptor` — Declares a sealed EF interceptor that hooks into SaveChanges.
+- `{` — Opens class.
+- `    private readonly ICurrentUserContext _user;` — Holds current user context for audit attribution.
+- `    private readonly ICurrentCompanyContext _company;` — Holds company context (available for future use / consistency with DI).
+- `    private readonly IDateTime _clock;` — Holds clock abstraction for testable timestamps.
+- `    public AuditingSaveChangesInterceptor(ICurrentUserContext user, ICurrentCompanyContext company, IDateTime clock)` — Constructor for DI.
+- `    {` — Opens constructor.
+- `        _user = user;` — Stores user context.
+- `        _company = company;` — Stores company context.
+- `        _clock = clock;` — Stores clock service.
+- `    }` — Ends constructor.
+- `    public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)` — Sync SaveChanges hook.
+- `    {` — Opens method.
+- `        ApplyAuditing(eventData.Context);` — Applies audit stamps/logs before EF writes.
+- `        return base.SavingChanges(eventData, result);` — Continues normal EF pipeline.
+- `    }` — Ends method.
+- `    public override ValueTask<InterceptionResult<int>> SavingChangesAsync(DbContextEventData eventData, InterceptionResult<int> result, CancellationToken cancellationToken = default)` — Async SaveChanges hook.
+- `    {` — Opens method.
+- `        ApplyAuditing(eventData.Context);` — Same audit logic for async saves.
+- `        return base.SavingChangesAsync(eventData, result, cancellationToken);` — Continues normal async pipeline.
+- `    }` — Ends method.
+- `    private void ApplyAuditing(DbContext? context)` — Central audit logic.
+- `    {` — Opens method.
+- `        if (context is null) return;` — Guard: nothing to audit without a context.
+- `        var utcNow = _clock.UtcNow;` — Captures one UTC timestamp for consistency across all entries in this save.
+- `        var userId = _user.UserId;` — Captures current user id (nullable for system/background operations).
+- `        var userName = _user.UserName;` — Captures current username for human-readable audit rows.
+- `        foreach (var entry in context.ChangeTracker.Entries<AuditableEntity>())` — Iterates only entities that inherit audit fields.
+- `        {` — Opens loop.
+- `            if (entry.State == EntityState.Added)` — Handles inserts.
+- `            {` — Opens added branch.
+- `                entry.Property(nameof(AuditableEntity.CreatedDateTime)).CurrentValue = utcNow;` — Sets creation timestamp.
+- `                entry.Property(nameof(AuditableEntity.CreatedBy)).CurrentValue = userId;` — Sets creator user id.
+- `                entry.Property(nameof(AuditableEntity.ModifiedDateTime)).CurrentValue = utcNow;` — Also sets modified timestamp on create for consistency.
+- `                entry.Property(nameof(AuditableEntity.ModifiedBy)).CurrentValue = userId;` — Sets modifier on create.
+- `            }` — Ends added branch.
+- `            else if (entry.State == EntityState.Modified)` — Handles updates.
+- `            {` — Opens modified branch.
+- `                entry.Property(nameof(AuditableEntity.ModifiedDateTime)).CurrentValue = utcNow;` — Updates modification timestamp.
+- `                entry.Property(nameof(AuditableEntity.ModifiedBy)).CurrentValue = userId;` — Updates modifier user id.
+- `            }` — Ends modified branch.
+- `        }` — Ends auditable-entity loop.
+- `        // Write audit log entries for added/modified/deleted company-owned or important entities.` — Explains next block.
+- `        var auditEntries = new List<AuditLog>();` — Collects audit rows to add in one batch.
+- `        foreach (var entry in context.ChangeTracker.Entries())` — Iterates all tracked entries (not only AuditableEntity).
+- `        {` — Opens loop.
+- `            if (entry.Entity is AuditLog) continue;` — Prevents recursive/self-auditing of audit rows.
+- `            if (entry.State is not (EntityState.Added or EntityState.Modified or EntityState.Deleted)) continue;` — Only logs actual data changes.
+- `            var entityName = entry.Entity.GetType().Name;` — Stores entity type name for the audit record.
+- `            var key = entry.Properties.FirstOrDefault(p => p.Metadata.IsPrimaryKey())?.CurrentValue?.ToString();` — Captures primary key value when available.
+- `            var action = entry.State switch` — Maps EF state to business action label.
+- `            {` — Opens switch.
+- `                EntityState.Added => "Created",` — Insert => Created.
+- `                EntityState.Modified => "Modified",` — Update => Modified.
+- `                EntityState.Deleted => "Deleted",` — Delete => Deleted.
+- `                _ => "Changed"` — Fallback (should not occur due to filter).
+- `            };` — Ends switch.
+- `            long? companyId = null;` — Defaults company id to null for global entities.
+- `            string? dataAreaId = null;` — Defaults DataAreaId to null.
+- `            if (entry.Entity is CompanyEntity ce)` — If entity is company-scoped, capture its scope.
+- `            {` — Opens company-entity branch.
+- `                companyId = ce.CompanyId;` — Records owning company id.
+- `                dataAreaId = ce.DataAreaId;` — Records owning company code.
+- `            }` — Ends branch.
+- `            else if (entry.Entity is Company c)` — Special case: Company itself carries DataAreaId but is not a CompanyEntity.
+- `            {` — Opens branch.
+- `                companyId = c.RecId == 0 ? null : c.RecId;` — Uses RecId when persisted; null for new company before key assigned.
+- `                dataAreaId = c.DataAreaId;` — Records company code.
+- `            }` — Ends branch.
+- `            auditEntries.Add(new AuditLog(utcNow, userId, userName, companyId, dataAreaId, action, entityName, key, null));` — Creates immutable audit row (details null for now; can be extended later).
+- `        }` — Ends loop.
+- `        if (auditEntries.Count > 0)` — Avoids unnecessary DbSet access when no changes.
+- `            context.Set<AuditLog>().AddRange(auditEntries);` — Adds audit rows to the same transaction/save.
+- `    }` — Ends method.
+- `}` — Ends class.
+
+Reason: M1 required an audit log pipeline. The interceptor guarantees audit metadata and audit rows are written centrally, so controllers/services cannot forget them.
+
+
+---
+
+## Commit `00da140` — `feat(core): add currency and application setting entities with EF configuration`
+
+### `src/MiniERP.Domain/Entities/Core/Currency.cs`
+- `using MiniERP.Domain.Common;` — Imports base entity interfaces/classes.
+- `namespace MiniERP.Domain.Entities.Core;` — Places currency in Core domain module.
+- `/// <summary>` — Starts XML documentation.
+- `/// Currency master data. Global (not company-scoped) so all legal entities can reference the same ISO codes.` — Explains why it is global (shared ISO codes).
+- `/// </summary>` — Ends doc.
+- `public sealed class Currency : AuditableEntity, IAggregateRoot` — Sealed aggregate root with audit fields; not company-scoped by design.
+- `{` — Opens class.
+- `    public string Code { get; private set; } = string.Empty;` — ISO code (e.g. KWD); private setter enforces invariants through methods.
+- `    public string Name { get; private set; } = string.Empty;` — Display name.
+- `    public string Symbol { get; private set; } = string.Empty;` — Currency symbol.
+- `    public int DecimalPlaces { get; private set; } = 3;` — Precision for amounts; default 3 fits KWD.
+- `    public bool IsActive { get; private set; } = true;` — Soft-active flag.
+- `    public bool IsBaseCurrency { get; private set; }` — Marks base currency for reporting.
+- `    private Currency() { }` — Private parameterless constructor for EF Core materialization.
+- `    public Currency(string code, string name, string symbol, int decimalPlaces = 3, bool isActive = true, bool isBaseCurrency = false)` — Public constructor for valid creation.
+- `    {` — Opens constructor.
+- `        Update(code, name, symbol, decimalPlaces, isActive, isBaseCurrency);` — Reuses validation/normalization logic.
+- `    }` — Ends constructor.
+- `    public void Update(string code, string name, string symbol, int decimalPlaces, bool isActive, bool isBaseCurrency)` — Central mutation method.
+- `    {` — Opens method.
+- `        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Currency code is required.", nameof(code));` — Validates required code.
+- `        if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Currency name is required.", nameof(name));` — Validates required name.
+- `        if (decimalPlaces is < 0 or > 8) throw new ArgumentOutOfRangeException(nameof(decimalPlaces), "Decimal places must be between 0 and 8.");` — Guards precision range.
+- `        Code = code.Trim().ToUpperInvariant();` — Normalizes ISO code.
+- `        Name = name.Trim();` — Trims name.
+- `        Symbol = (symbol ?? string.Empty).Trim();` — Handles null symbol safely.
+- `        DecimalPlaces = decimalPlaces;` — Stores precision.
+- `        IsActive = isActive;` — Stores active flag.
+- `        IsBaseCurrency = isBaseCurrency;` — Stores base flag.
+- `    }` — Ends method.
+- `    public void SetBaseCurrency(bool isBaseCurrency) => IsBaseCurrency = isBaseCurrency;` — Small focused method used when clearing other base currencies.
+- `}` — Ends class.
+
+Reason: Finance/master data needs currencies; a domain method centralizes validation so controllers can’t persist invalid codes.
+
+### `src/MiniERP.Domain/Entities/System/ApplicationSetting.cs`
+- `using MiniERP.Domain.Common;` — Imports base entity.
+- `namespace MiniERP.Domain.Entities.System;` — System-scope setting.
+- `/// <summary>` — Doc start.
+- `/// Global application setting. Sensitive values are flagged for UI masking and audit caution.` — Explains sensitivity flag.
+- `/// </summary>` — Doc end.
+- `public sealed class ApplicationSetting : AuditableEntity` — Auditable entity (not aggregate root yet, simple config row).
+- `{` — Opens class.
+- `    public string Key { get; private set; } = string.Empty;` — Unique setting key.
+- `    public string Value { get; private set; } = string.Empty;` — Setting value.
+- `    public string? Description { get; private set; }` — Optional description.
+- `    public bool IsSensitive { get; private set; }` — Controls UI masking.
+- `    private ApplicationSetting() { }` — EF constructor.
+- `    public ApplicationSetting(string key, string value, string? description = null, bool isSensitive = false)` — Creation constructor.
+- `    {` — Opens.
+- `        Update(value, description, isSensitive);` — Sets mutable fields/normalization.
+- `        if (string.IsNullOrWhiteSpace(key)) throw new ArgumentException("Setting key is required.", nameof(key));` — Validates key.
+- `        Key = key.Trim();` — Stores trimmed key.
+- `    }` — Ends.
+- `    public void Update(string value, string? description, bool isSensitive)` — Updates mutable fields.
+- `    {` — Opens.
+- `        Value = value ?? string.Empty;` — Null-safe value.
+- `        Description = string.IsNullOrWhiteSpace(description) ? null : description.Trim();` — Normalizes optional description.
+- `        IsSensitive = isSensitive;` — Stores sensitivity.
+- `    }` — Ends.
+- `}` — Ends class.
+
+Reason: Provides a simple, auditable configuration store for system-level values without hardcoding.
+
+
+---
+
+## Commit `a2c4ef6` — `feat(masterdata): add core and inventory domain entities with EF mappings`
+
+### `src/MiniERP.Domain/Enums/ProductType.cs`
+- `namespace MiniERP.Domain.Enums;` — Puts enums in a dedicated namespace.
+- `public enum ProductType` — Defines product behavior/type.
+- `{` — Opens enum.
+- `    Item = 0,` — Stocked/physical item.
+- `    Service = 1` — Service/non-stock item (future logic can branch on this).
+- `}` — Ends enum.
+
+Reason: AX distinguishes item/service; we need this early for product behavior and reporting.
+
+### `src/MiniERP.Domain/Entities/Core/UnitOfMeasure.cs` (line by line)
+- `using MiniERP.Domain.Common;` — Base types.
+- `namespace MiniERP.Domain.Entities.Core;` — Core module.
+- `/// <summary> ... Unit of measure ... Global master data ... </summary>` — Documents global scope.
+- `public sealed class UnitOfMeasure : AuditableEntity, IAggregateRoot` — Aggregate root; auditable.
+- `public string Code { get; private set; } = string.Empty;` — Unique code (PCS/KG).
+- `public string Name { get; private set; } = string.Empty;` — Friendly name.
+- `public bool IsActive { get; private set; } = true;` — Active flag.
+- `private UnitOfMeasure() { }` — EF constructor.
+- `public UnitOfMeasure(string code, string name, bool isActive = true)` — Creation.
+- `=> Update(code, name, isActive);` — Reuse validation.
+- `public void Update(string code, string name, bool isActive)` — Mutation with validation.
+- Validates code/name not empty; normalizes code to upper invariant and trims name; sets active.
+
+Reason: Units are referenced by products/transactions and must be consistent.
+
+### `src/MiniERP.Domain/Entities/Core/ProductCategory.cs`
+- Inherits `CompanyEntity, IAggregateRoot` — company-scoped because categories can differ per legal entity.
+- Properties: `Code`, `Name`, `Description`, `IsActive`.
+- Constructor validates `companyId` and `dataAreaId`, stores scope, then calls `Update`.
+- `Update` validates code/name, normalizes code, trims fields, nulls empty description.
+
+Reason: Supports grouping/reporting while preserving company isolation.
+
+### `src/MiniERP.Domain/Entities/Core/Product.cs`
+- Inherits `CompanyEntity, IAggregateRoot` — company-owned product master.
+- Holds product number, names, type, category FK, unit FK, currency/prices, active flag.
+- Constructor sets scope and defaults type then delegates to `Update`.
+- `Update` validates required fields and non-negative prices; normalizes codes/currency; trims strings.
+- Prices are nullable decimals (not all products need both prices now).
+
+Reason: Central master record for procurement/sales/inventory; inactive flag is the hook for “cannot be used in new transactions”.
+
+### `src/MiniERP.Domain/Entities/Core/Customer.cs`
+- Company-scoped master with account number, contact fields, currency, payment terms, credit limit, active.
+- `Update` validates required fields and non-negative numeric values.
+- `NormalizeOptional` helper converts blank strings to null to keep DB clean.
+
+Reason: Needed for sales/AR and future credit-limit checks.
+
+### `src/MiniERP.Domain/Entities/Core/Vendor.cs`
+- Same pattern as customer but without credit limit (not needed for M2).
+- Validates account/name/payment terms and normalizes optional fields.
+
+Reason: Needed for procurement/AP.
+
+### `src/MiniERP.Domain/Entities/Inventory/Warehouse.cs`
+- Company-scoped warehouse/site with code and name.
+- Validates and normalizes code.
+
+Reason: Inventory/location structure depends on warehouses.
+
+### `src/MiniERP.Domain/Entities/Inventory/Location.cs`
+- Company-scoped location tied to `WarehouseId`.
+- Validates company, data area, warehouse id, code, name.
+
+Reason: Supports warehouse bin/location tracking per AX-inspired model.
+
+### EF configurations (Core/Inventory)
+- `UnitOfMeasureConfiguration` — table `Core.UnitsOfMeasure`; unique `Code`; max lengths; rowversion.
+- `ProductCategoryConfiguration` — table `Core.ProductCategories`; unique `(CompanyId, Code)`; FK to Company (Restrict).
+- `ProductConfiguration` — table `Core.Products`; unique `(CompanyId, ProductNumber)`; indexes for name/active; FKs to Company/Category/Unit; decimal precision for prices.
+- `CustomerConfiguration` — unique `(CompanyId, AccountNumber)`; FK to Company.
+- `VendorConfiguration` — unique `(CompanyId, AccountNumber)`; FK to Company.
+- `WarehouseConfiguration` — table `Inventory.Warehouses`; unique `(CompanyId, WarehouseCode)`.
+- `LocationConfiguration` — table `Inventory.Locations`; unique `(CompanyId, WarehouseId, LocationCode)`; FK to Company and Warehouse.
+
+Reason: Enforces data integrity at the database level (company isolation, uniqueness, valid references) instead of relying only on UI validation.
+
+### `src/MiniERP.Infrastructure/Persistence/MiniErpDbContext.cs` changes
+- Added `using` for `MiniERP.Domain.Entities.Core` and `MiniERP.Domain.Entities.Inventory`.
+- Added DbSets: `UnitsOfMeasure`, `ProductCategories`, `Products`, `Customers`, `Vendors`, `Warehouses`, `Locations`.
+
+Reason: Exposes master-data entities to EF Core and query code.
+
