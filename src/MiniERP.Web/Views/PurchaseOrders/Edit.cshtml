@@ -1,0 +1,68 @@
+﻿@model MiniERP.Web.ViewModels.PurchaseOrderEditViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Create purchase order" : $"Edit {Model.OrderNumber}";
+}
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@Model.RecId">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label asp-for="VendorId" class="form-label"></label>
+            <select asp-for="VendorId" class="form-select">
+                <option value="">-- select vendor --</option>
+                @foreach (var v in Model.VendorOptions) { <option value="@v.Id" selected="@(Model.VendorId==v.Id)">@v.Label</option> }
+            </select>
+            <span asp-validation-for="VendorId" class="text-danger small"></span>
+        </div>
+        <div class="col-md-2 mb-3"><label asp-for="OrderDate" class="form-label"></label><input asp-for="OrderDate" class="form-control" /><span asp-validation-for="OrderDate" class="text-danger small"></span></div>
+        <div class="col-md-2 mb-3"><label asp-for="RequestedDeliveryDate" class="form-label"></label><input asp-for="RequestedDeliveryDate" class="form-control" /></div>
+        <div class="col-md-2 mb-3"><label asp-for="CurrencyCode" class="form-label"></label><input asp-for="CurrencyCode" class="form-control" /><span asp-validation-for="CurrencyCode" class="text-danger small"></span></div>
+        <div class="col-md-2 mb-3"><label class="form-label">Status</label><input class="form-control" value="@Model.Status" readonly /></div>
+    </div>
+    <div class="mb-3"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+
+    <h2 class="h6">Lines</h2>
+    <table class="table table-sm align-middle">
+        <thead><tr><th style="width:45%">Product</th><th style="width:15%">Qty</th><th style="width:20%">Unit price</th><th style="width:20%">Line amount</th></tr></thead>
+        <tbody id="po-lines">
+        @for (var i = 0; i < Model.Lines.Count; i++)
+        {
+            <tr>
+                <td>
+                    <select name="Lines[@i].ProductId" class="form-select form-select-sm">
+                        <option value="">-- select product --</option>
+                        @foreach (var p in Model.ProductOptions) { <option value="@p.Id" selected="@(Model.Lines[i].ProductId==p.Id)">@p.Label</option> }
+                    </select>
+                </td>
+                <td><input name="Lines[@i].Quantity" class="form-control form-control-sm" value="@Model.Lines[i].Quantity" /></td>
+                <td><input name="Lines[@i].UnitPrice" class="form-control form-control-sm" value="@Model.Lines[i].UnitPrice" /></td>
+                <td class="text-muted small">calculated on save</td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <div class="mb-3">
+        <button type="button" class="btn btn-sm btn-outline-secondary" onclick="addPoLine()">Add line</button>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save draft</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function addPoLine() {
+            const tbody = document.getElementById('po-lines');
+            const i = tbody.querySelectorAll('tr').length;
+            const productOptions = `@Html.Raw(string.Join("", Model.ProductOptions.Select(p => $"<option value='{p.Id}'>{System.Net.WebUtility.HtmlEncode(p.Label)}</option>")))`;
+            const row = document.createElement('tr');
+            row.innerHTML = `<td><select name="Lines[${i}].ProductId" class="form-select form-select-sm"><option value="">-- select product --</option>${productOptions}</select></td>
+<td><input name="Lines[${i}].Quantity" class="form-control form-control-sm" value="1" /></td>
+<td><input name="Lines[${i}].UnitPrice" class="form-control form-control-sm" value="0" /></td>
+<td class="text-muted small">calculated on save</td>`;
+            tbody.appendChild(row);
+        }
+    </script>
+}

@@ -23,6 +23,8 @@
     var canWarehouses = isAuthenticated && await CanAsync(Permissions.WarehousesManage);
     var canLocations = isAuthenticated && await CanAsync(Permissions.LocationsManage);
     var hasMasterData = canProducts || canCategories || canUnits || canCustomers || canVendors || canWarehouses || canLocations;
+
+    var canPurchaseOrders = isAuthenticated && await CanAsync(Permissions.PurchaseOrdersRead);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -61,6 +63,15 @@
                                     @if (canWarehouses || canLocations) { <li><hr class="dropdown-divider" /></li> }
                                     @if (canWarehouses) { <li><a class="dropdown-item" asp-controller="Warehouses" asp-action="Index">Warehouses</a></li> }
                                     @if (canLocations) { <li><a class="dropdown-item" asp-controller="Locations" asp-action="Index">Locations</a></li> }
+                                </ul>
+                            </li>
+                        }
+                        @if (canPurchaseOrders)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Procurement</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="PurchaseOrders" asp-action="Index">Purchase orders</a></li>
                                 </ul>
                             </li>
                         }

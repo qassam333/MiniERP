@@ -1,0 +1,29 @@
+﻿@model MiniERP.Web.ViewModels.PurchaseOrderListViewModel
+@{
+    ViewData["Title"] = "Purchase orders";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Purchase orders</h1>
+        <p class="text-muted small mb-0">Company-scoped purchase orders (draft → submit → approve → confirm).</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">New purchase order</a>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Order</th><th>Vendor</th><th>Date</th><th>Status</th><th>Currency</th><th class="text-end">Total</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td class="fw-semibold">@item.OrderNumber</td>
+            <td>@item.VendorName</td>
+            <td>@item.OrderDate.ToString("yyyy-MM-dd")</td>
+            <td><span class="badge text-bg-secondary">@item.Status</span></td>
+            <td>@item.CurrencyCode</td>
+            <td class="text-end">@item.TotalAmount.ToString("N2")</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.RecId">Open</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
