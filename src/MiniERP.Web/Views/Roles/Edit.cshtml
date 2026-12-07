@@ -1,0 +1,42 @@
+@model MiniERP.Web.ViewModels.RoleEditViewModel
+@{
+    ViewData["Title"] = Model.IsNew ? "Create role" : "Edit role";
+}
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+
+<div class="row">
+    <div class="col-lg-7">
+        <form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@Model.Id">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label"></label>
+                <input asp-for="Name" class="form-control" readonly="@(Model.IsSystemRole)" />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+                @if (Model.IsSystemRole)
+                {
+                    <div class="form-text">The Administrator role implicitly holds all permissions.</div>
+                }
+            </div>
+
+            <label class="form-label">Permissions</label>
+            <div class="border rounded p-2 mb-3">
+                @foreach (var permission in Model.AvailablePermissions)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="SelectedPermissions"
+                               value="@permission.Value" id="perm_@permission.Value" checked="@permission.IsSelected" />
+                        <label class="form-check-label" for="perm_@permission.Value">
+                            @permission.Label <span class="text-muted small">(@permission.Value)</span>
+                        </label>
+                    </div>
+                }
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }
