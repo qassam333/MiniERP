@@ -11,6 +11,7 @@ public sealed class PurchaseOrderLine : CompanyEntity
     public decimal UnitPrice { get; private set; }
     public decimal LineAmount { get; private set; }
     public decimal ReceivedQuantity { get; private set; }
+    public decimal InvoicedQuantity { get; private set; }
 
     private PurchaseOrderLine() { }
 
@@ -31,6 +32,7 @@ public sealed class PurchaseOrderLine : CompanyEntity
         UnitPrice = unitPrice;
         LineAmount = decimal.Round(quantity * unitPrice, 2, MidpointRounding.AwayFromZero);
         ReceivedQuantity = 0m;
+        InvoicedQuantity = 0m;
     }
 
     public void ApplyReceipt(decimal quantity)
@@ -41,5 +43,14 @@ public sealed class PurchaseOrderLine : CompanyEntity
         ReceivedQuantity += quantity;
     }
 
+    public void ApplyInvoice(decimal quantity)
+    {
+        if (quantity <= 0) throw new ArgumentException("Invoice quantity must be greater than zero.", nameof(quantity));
+        if (InvoicedQuantity + quantity > ReceivedQuantity)
+            throw new InvalidOperationException("Cannot invoice more than the received quantity.");
+        InvoicedQuantity += quantity;
+    }
+
     public decimal RemainingQuantity => Quantity - ReceivedQuantity;
+    public decimal RemainingToInvoiceQuantity => ReceivedQuantity - InvoicedQuantity;
 }

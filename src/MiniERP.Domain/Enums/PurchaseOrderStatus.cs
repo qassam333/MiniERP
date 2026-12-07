@@ -9,5 +9,6 @@ public enum PurchaseOrderStatus
     Confirmed = 4,
     Cancelled = 5,
     PartiallyReceived = 6,
-    Received = 7
+    Received = 7,
+    Invoiced = 8
 }

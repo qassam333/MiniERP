@@ -16,6 +16,7 @@ public sealed class PurchaseOrderLineConfiguration : IEntityTypeConfiguration<Pu
         builder.Property(x => x.UnitPrice).HasPrecision(19, 4);
         builder.Property(x => x.LineAmount).HasPrecision(19, 4);
         builder.Property(x => x.ReceivedQuantity).HasPrecision(19, 4);
+        builder.Property(x => x.InvoicedQuantity).HasPrecision(19, 4);
         builder.Property(x => x.CreatedBy).HasMaxLength(450);
         builder.Property(x => x.ModifiedBy).HasMaxLength(450);
         builder.Property(x => x.RowVersion).IsRowVersion();

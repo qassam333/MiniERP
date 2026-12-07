@@ -89,8 +89,8 @@ public sealed class PurchaseOrder : CompanyEntity, IAggregateRoot
 
     public void Cancel()
     {
-        if (Status is PurchaseOrderStatus.Confirmed or PurchaseOrderStatus.Cancelled or PurchaseOrderStatus.PartiallyReceived or PurchaseOrderStatus.Received)
-            throw new InvalidOperationException("Confirmed, received, or already cancelled purchase orders cannot be cancelled.");
+        if (Status is PurchaseOrderStatus.Confirmed or PurchaseOrderStatus.Cancelled or PurchaseOrderStatus.PartiallyReceived or PurchaseOrderStatus.Received or PurchaseOrderStatus.Invoiced)
+            throw new InvalidOperationException("Confirmed, received, invoiced, or already cancelled purchase orders cannot be cancelled.");
         Status = PurchaseOrderStatus.Cancelled;
     }
 
@@ -104,6 +104,17 @@ public sealed class PurchaseOrder : CompanyEntity, IAggregateRoot
         Status = _lines.All(l => l.RemainingQuantity == 0m)
             ? PurchaseOrderStatus.Received
             : PurchaseOrderStatus.PartiallyReceived;
+    }
+
+    public void ApplyInvoice(long lineId, decimal quantity)
+    {
+        if (Status is not (PurchaseOrderStatus.PartiallyReceived or PurchaseOrderStatus.Received or PurchaseOrderStatus.Invoiced))
+            throw new InvalidOperationException("Only received purchase orders can be invoiced.");
+        var line = _lines.FirstOrDefault(l => l.RecId == lineId);
+        if (line is null) throw new InvalidOperationException("Purchase order line was not found.");
+        line.ApplyInvoice(quantity);
+        if (_lines.All(l => l.RemainingQuantity == 0m) && _lines.All(l => l.RemainingToInvoiceQuantity == 0m))
+            Status = PurchaseOrderStatus.Invoiced;
     }
 
     public void RecalculateTotal() => TotalAmount = _lines.Sum(x => x.LineAmount);
