@@ -79,6 +79,9 @@ public sealed class InventoryService : IInventoryService
 
     private async Task<InventoryOnHand> GetOrCreateOnHandAsync(long companyId, string dataAreaId, long productId, long warehouseId, CancellationToken ct)
     {
+        var local = _db.InventoryOnHands.Local.FirstOrDefault(x => x.CompanyId == companyId && x.ProductId == productId && x.WarehouseId == warehouseId && x.LocationId == null);
+        if (local is not null) return local;
+
         var onHand = await _db.InventoryOnHands.SingleOrDefaultAsync(x => x.CompanyId == companyId && x.ProductId == productId && x.WarehouseId == warehouseId && x.LocationId == null, ct);
         if (onHand is not null) return onHand;
 

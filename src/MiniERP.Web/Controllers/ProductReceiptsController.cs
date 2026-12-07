@@ -16,12 +16,14 @@ public sealed class ProductReceiptsController : Controller
     private readonly MiniErpDbContext _db;
     private readonly ICompanyContextService _companyContext;
     private readonly INumberSequenceService _numberSequences;
+    private readonly IInventoryService _inventory;
 
-    public ProductReceiptsController(MiniErpDbContext db, ICompanyContextService companyContext, INumberSequenceService numberSequences)
+    public ProductReceiptsController(MiniErpDbContext db, ICompanyContextService companyContext, INumberSequenceService numberSequences, IInventoryService inventory)
     {
         _db = db;
         _companyContext = companyContext;
         _numberSequences = numberSequences;
+        _inventory = inventory;
     }
 
     [Authorize(Policy = "Permission:" + Permissions.ProductReceiptsRead)]
@@ -139,6 +141,8 @@ public sealed class ProductReceiptsController : Controller
             var line = po.Lines.Single(l => l.RecId == input.PurchaseOrderLineId);
             po.ApplyReceipt(line.RecId, input.ReceiveNow);
             receipt.AddLine(line.RecId, line.ProductId, input.ReceiveNow);
+            await _inventory.ReceiveAsync(ctx.Value.CompanyId, ctx.Value.DataAreaId, line.ProductId, model.WarehouseId, input.ReceiveNow,
+                "ProductReceipt", null, number, $"PO {po.OrderNumber} line {line.LineNumber}");
         }
 
         _db.ProductReceipts.Add(receipt);
@@ -180,4 +184,3 @@ public sealed class ProductReceiptsController : Controller
         return company is null ? null : (company.RecId, company.DataAreaId);
     }
 }
-
