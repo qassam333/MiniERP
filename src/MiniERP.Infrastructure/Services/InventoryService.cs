@@ -1,4 +1,4 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using MiniERP.Application.Common.Interfaces;
 using MiniERP.Domain.Entities.Inventory;
 using MiniERP.Domain.Enums;
@@ -62,13 +62,38 @@ public sealed class InventoryService : IInventoryService
         _db.InventoryTransactions.Add(new InventoryTransaction(companyId, dataAreaId, now, InventoryTransactionType.TransferIn, productId, toWarehouseId, null, quantity, "Transfer", null, referenceNumber, notes));
     }
 
-    public async Task ReserveAsync(long companyId, string dataAreaId, long productId, long warehouseId, decimal quantity, string referenceType, long referenceId, int? referenceLineNumber, CancellationToken cancellationToken = default)
+    public async Task<InventoryReservation> ReserveAsync(long companyId, string dataAreaId, long productId, long warehouseId, decimal quantity, string referenceType, long referenceId, int? referenceLineNumber, CancellationToken cancellationToken = default)
     {
         if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
         await EnsureWarehouseAsync(companyId, warehouseId, cancellationToken);
         var onHand = await GetOrCreateOnHandAsync(companyId, dataAreaId, productId, warehouseId, cancellationToken);
         onHand.Reserve(quantity);
-        _db.InventoryReservations.Add(new InventoryReservation(companyId, dataAreaId, productId, warehouseId, quantity, referenceType, referenceId, referenceLineNumber));
+        var reservation = new InventoryReservation(companyId, dataAreaId, productId, warehouseId, quantity, referenceType, referenceId, referenceLineNumber);
+        _db.InventoryReservations.Add(reservation);
+        return reservation;
+    }
+
+    public async Task ReleaseReservationAsync(long companyId, long reservationId, CancellationToken cancellationToken = default)
+    {
+        var reservation = await _db.InventoryReservations.SingleOrDefaultAsync(x => x.RecId == reservationId && x.CompanyId == companyId, cancellationToken)
+            ?? throw new InvalidOperationException("Reservation was not found.");
+        if (reservation.Status != InventoryReservationStatus.Active) return;
+        var onHand = await GetOrCreateOnHandAsync(companyId, reservation.DataAreaId, reservation.ProductId, reservation.WarehouseId, cancellationToken);
+        onHand.ReleaseReservation(reservation.Quantity);
+        reservation.Release();
+    }
+
+    public async Task ConsumeReservationAsync(long companyId, long reservationId, decimal quantity, CancellationToken cancellationToken = default)
+    {
+        if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
+        var reservation = await _db.InventoryReservations.SingleOrDefaultAsync(x => x.RecId == reservationId && x.CompanyId == companyId, cancellationToken)
+            ?? throw new InvalidOperationException("Reservation was not found.");
+        if (reservation.Status != InventoryReservationStatus.Active) throw new InvalidOperationException("Only active reservations can be consumed.");
+        if (quantity > reservation.Quantity) throw new InvalidOperationException("Cannot consume more than reserved quantity.");
+        var onHand = await GetOrCreateOnHandAsync(companyId, reservation.DataAreaId, reservation.ProductId, reservation.WarehouseId, cancellationToken);
+        onHand.ConsumeReservation(quantity);
+        reservation.Consume(quantity);
+        _db.InventoryTransactions.Add(new InventoryTransaction(companyId, reservation.DataAreaId, DateTime.UtcNow, InventoryTransactionType.Issue, reservation.ProductId, reservation.WarehouseId, null, -quantity, reservation.ReferenceType, reservation.ReferenceId, null, "Shipment issue (reserved)"));
     }
 
     private async Task EnsureWarehouseAsync(long companyId, long warehouseId, CancellationToken ct)

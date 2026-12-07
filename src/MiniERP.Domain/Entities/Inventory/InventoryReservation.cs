@@ -42,9 +42,15 @@ public sealed class InventoryReservation : CompanyEntity
         Status = InventoryReservationStatus.Released;
     }
 
-    public void Consume()
+    public void Consume(decimal quantity)
     {
         if (Status != InventoryReservationStatus.Active) throw new InvalidOperationException("Only active reservations can be consumed.");
-        Status = InventoryReservationStatus.Consumed;
+        if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
+        if (quantity > Quantity) throw new InvalidOperationException("Cannot consume more than reserved quantity.");
+        Quantity -= quantity;
+        if (Quantity == 0m)
+            Status = InventoryReservationStatus.Consumed;
     }
+
+    public void Consume() => Consume(Quantity);
 }

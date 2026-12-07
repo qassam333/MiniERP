@@ -1,4 +1,4 @@
-﻿namespace MiniERP.Application.Common.Security;
+namespace MiniERP.Application.Common.Security;
 
 /// <summary>
 /// Well-known role names seeded by the application.
@@ -58,6 +58,13 @@ public static class Permissions
     public const string InventoryTransfersManage = "inventory.transfers.manage";
     public const string InventoryReservationsManage = "inventory.reservations.manage";
 
+    // Sales
+    public const string SalesOrdersRead = "sales.salesorders.read";
+    public const string SalesOrdersManage = "sales.salesorders.manage";
+    public const string SalesOrdersApprove = "sales.salesorders.approve";
+    public const string CustomerInvoicesRead = "sales.customerinvoices.read";
+    public const string CustomerInvoicesManage = "sales.customerinvoices.manage";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -88,7 +95,13 @@ public static class Permissions
         new PermissionDescriptor(InventoryTransactionsView, "View inventory transactions"),
         new PermissionDescriptor(InventoryAdjustmentsManage, "Post inventory adjustments"),
         new PermissionDescriptor(InventoryTransfersManage, "Post inventory transfers"),
-        new PermissionDescriptor(InventoryReservationsManage, "Manage inventory reservations")
+        new PermissionDescriptor(InventoryReservationsManage, "Manage inventory reservations"),
+
+        new PermissionDescriptor(SalesOrdersRead, "View sales orders"),
+        new PermissionDescriptor(SalesOrdersManage, "Create and edit sales orders"),
+        new PermissionDescriptor(SalesOrdersApprove, "Approve sales orders"),
+        new PermissionDescriptor(CustomerInvoicesRead, "View customer invoices"),
+        new PermissionDescriptor(CustomerInvoicesManage, "Post customer invoices and payments")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;
