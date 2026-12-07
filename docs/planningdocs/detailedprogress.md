@@ -676,3 +676,59 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 ## M3 status summary
 - Delivered for phase 3: PO CRUD + approval/status actions, product receipts/GRN with partial receiving, vendor invoice matching (3-way quantity control: ordered/received/invoiced), company scoping, permissions, tests.
 - Not implemented (deferred): purchase requisitions, vendor payment records, configurable over-receipt exceptions, tax/discount/pricing rules, workflow-engine-driven approvals.
+
+## 2026-12-08 - Milestone 4 (Inventory) core implementation
+
+### M4-A Inventory domain/service foundation (4ae5940, pre-existing local)
+- src/MiniERP.Domain/Enums/InventoryTransactionType.cs: added inventory transaction type enum (Receipt, Issue, Adjustment, TransferIn, TransferOut).
+- src/MiniERP.Domain/Enums/InventoryReservationStatus.cs: added reservation status enum (Active, Released, Consumed).
+- src/MiniERP.Domain/Entities/Inventory/InventoryOnHand.cs: added company-scoped on-hand aggregate per product/warehouse(/location) with ApplyQuantityDelta, Reserve, ReleaseReservation, ConsumeReservation guard rules preventing negative available/on-hand.
+- src/MiniERP.Domain/Entities/Inventory/InventoryTransaction.cs: added immutable inventory ledger transaction entity (date, type, quantity, reference type/id/number, notes).
+- src/MiniERP.Domain/Entities/Inventory/InventoryReservation.cs: added reservation entity linked to product/warehouse and external reference.
+- src/MiniERP.Application/Common/Interfaces/IInventoryService.cs: added service contract for ReceiveAsync, IssueAsync, AdjustAsync, TransferAsync, ReserveAsync.
+- src/MiniERP.Infrastructure/Services/InventoryService.cs: implemented posting logic; creates/updates InventoryOnHand row and appends InventoryTransaction rows; transfer posts paired out/in transactions; reserve validates available quantity and increments reserved quantity.
+- src/MiniERP.Infrastructure/DependencyInjection.cs: registered IInventoryService -> InventoryService.
+
+### M4-B Procurement receipt -> inventory posting (44b3dd7, pre-existing local)
+- src/MiniERP.Web/Controllers/ProductReceiptsController.cs: after GRN line validation/PO received-qty updates, resolves PO DataAreaId and calls _inventory.ReceiveAsync(...) per received line (reference ProductReceipt), then saves once so receipt + inventory ledger/on-hand commit atomically.
+
+### M4-C EF persistence/migration (c3d957b, pre-existing local)
+- src/MiniERP.Infrastructure/Persistence/MiniErpDbContext.cs: added DbSet<InventoryOnHand>, DbSet<InventoryTransaction>, DbSet<InventoryReservation>.
+- src/MiniERP.Infrastructure/Persistence/Configurations/Inventory/*Configuration.cs: added EF mappings/indexes/precision for on-hand, transactions, reservations.
+- src/MiniERP.Infrastructure/Persistence/Migrations/20261207232152_InventoryLedger.*: migration creating inventory ledger/reservation/on-hand tables.
+
+### M4-D Permissions (8865e9c, pre-existing local)
+- src/MiniERP.Application/Common/Security/Permissions.cs: added inventory permissions (Inventory.OnHand.View, Inventory.Transactions.View, Inventory.Adjustments.Manage, Inventory.Transfers.Manage, Inventory.Reservations.Manage) and included in All.
+
+### M4-E Inventory UI + nav + tests (9958e0d)
+- src/MiniERP.Web/ViewModels/InventoryViewModels.cs: added view models for on-hand rows/list, transaction rows/list, adjustment form, transfer form, reservation rows/list, reserve form (with product/warehouse select options and validation attributes).
+- src/MiniERP.Web/Controllers/InventoryController.cs:
+  - injected MiniErpDbContext, ICompanyContextService, IInventoryService.
+  - OnHand (GET, Inventory.OnHand.View): company-scoped query joining on-hand to product/warehouse; computes available = on-hand - reserved.
+  - Transactions (GET, Inventory.Transactions.View): company-scoped latest 500 ledger rows joined to product/warehouse.
+  - Adjust (GET/POST, Inventory.Adjustments.Manage): loads options, validates model, calls AdjustAsync, saves, redirects with TempData; catches domain/arg errors into ModelState.
+  - Transfer (GET/POST, Inventory.Transfers.Manage): validates and posts transfer via TransferAsync.
+  - Reservations/Reserve (GET/POST, Inventory.Reservations.Manage): lists reservations and posts manual reservation via ReserveAsync.
+  - helper methods resolve active company/DataAreaId and build active product/warehouse option lists (company-filtered).
+- src/MiniERP.Web/Views/Inventory/OnHand.cshtml: on-hand table (product, warehouse, on-hand/reserved/available) + TempData alerts.
+- src/MiniERP.Web/Views/Inventory/Transactions.cshtml: transaction ledger table (date/type/product/warehouse/qty/reference/notes).
+- src/MiniERP.Web/Views/Inventory/Adjust.cshtml: adjustment form (product/warehouse/delta/reason/reference) with validation summary/scripts.
+- src/MiniERP.Web/Views/Inventory/Transfer.cshtml: transfer form (product/from/to/qty/reference/notes) with validation.
+- src/MiniERP.Web/Views/Inventory/Reservations.cshtml: reservations list + "New reservation" action.
+- src/MiniERP.Web/Views/Inventory/Reserve.cshtml: reserve form (product/warehouse/qty/reference type/id).
+- src/MiniERP.Web/Views/Shared/_Layout.cshtml: added permission-aware Inventory dropdown (On-hand/Transactions/Adjustment/Transfer/Reservations); added Vendor invoices link in Procurement dropdown.
+- 	ests/MiniERP.IntegrationTests/Web/InventoryTests.cs: added integration coverage
+  - OnHand_ReturnsOk_ForPermittedUser (admin can view on-hand page)
+  - Adjustment_PostsTransaction_AndUpdatesOnHand (POST adjustment creates ledger row and updates on-hand)
+  - Transfer_MovesQuantityBetweenWarehouses (transfer moves quantity source->dest)
+  - OnHand_IsCompanyScoped_DoesNotLeakOtherCompany (other company product not shown)
+
+### Verification (M4)
+- dotnet build MiniERP.slnx passed (0 errors; existing System.Security.Cryptography.Pkcs vulnerability warnings).
+- dotnet test tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj --filter FullyQualifiedName~InventoryTests passed: 4/4.
+- Full solution tests were not re-run in this final M4 step (next step before push/M5 should run full dotnet test MiniERP.slnx).
+
+### M4 notes / follow-ups
+- Reservation UI currently supports create/list only (release/consume flows deferred; service/domain supports status).
+- On-hand is warehouse-level (location dimension exists in entity but not exposed in UI).
+- Inventory controller uses direct DbContext reads for lists/options (consistent with existing controllers); service handles posting rules.

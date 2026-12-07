@@ -1,4 +1,4 @@
-﻿# MiniERP Delivery Milestones
+# MiniERP Delivery Milestones
 
 This file breaks the master plan into deliverable milestones for implementation and rollback-friendly commits.
 
@@ -75,9 +75,23 @@ Purchase orders/lines, approvals, product receipts, partial receiving, vendor in
 
 - Requisitions, vendor payment records, tax/discount/pricing rules, workflow-engine-driven approvals.
 
-## M4 �?" Inventory �?" Planned
+## M4 - Inventory (Done, 2026-12-08)
 
 Inventory ledger, on-hand balances, reservations, adjustments, transfers, valuation, movement reports.
+
+### Delivered
+
+- Inventory domain: InventoryOnHand, InventoryTransaction, InventoryReservation and enums for transaction/reservation status.
+- IInventoryService + InventoryService for receive/issue/adjust/transfer/reserve with on-hand delta and validation.
+- EF Core configs + migration 20261207232152_InventoryLedger (on-hand/transactions/reservations).
+- Procurement integration: product receipt posting creates inventory receipt transactions and on-hand in the same unit of work.
+- Inventory permissions wired into catalog.
+- Inventory UI: on-hand list, transactions, adjustment, transfer, reservations/reserve; permission-aware nav.
+- Integration tests: on-hand access, adjustment posting, transfer movement, company isolation.
+
+### Deferred
+
+- Location/bin-level on-hand, reservation release/consume UI, ATP calculation, valuation/costing, movement reports.
 
 ## M5 �?" Sales �?" Planned
 
