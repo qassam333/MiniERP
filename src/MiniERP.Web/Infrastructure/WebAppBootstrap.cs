@@ -20,8 +20,7 @@ public static class WebAppBootstrap
         if (!app.Environment.IsDevelopment())
             return;
 
-        // Use EnsureCreated for skeleton/bootstrap; switch to Migrate() once migrations are established.
-        await db.Database.EnsureCreatedAsync();
+        await db.Database.MigrateAsync();
         await MiniErpWebSeeder.SeedAsync(scope.ServiceProvider);
     }
 }
