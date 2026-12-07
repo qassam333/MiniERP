@@ -22,5 +22,6 @@ public static class WebAppBootstrap
 
         await db.Database.MigrateAsync();
         await MiniErpWebSeeder.SeedAsync(scope.ServiceProvider);
+        await MasterDataSeeder.SeedAsync(scope.ServiceProvider);
     }
 }
