@@ -28,4 +28,13 @@ public sealed class MiniErpWebApplicationFactory : WebApplicationFactory<Program
                 options.UseInMemoryDatabase(_dbName));
         });
     }
+
+    /// <summary>
+    /// Runs a seeding action against the test host's service provider, starting the host if needed.
+    /// </summary>
+    public async Task SeedAsync(Func<IServiceProvider, Task> seed)
+    {
+        using var scope = Services.CreateScope();
+        await seed(scope.ServiceProvider);
+    }
 }
