@@ -1,4 +1,4 @@
-namespace MiniERP.Application.Common.Security;
+﻿namespace MiniERP.Application.Common.Security;
 
 /// <summary>
 /// Well-known role names seeded by the application.
@@ -33,6 +33,15 @@ public static class Permissions
     public const string SettingsManage = "system.settings.manage";
     public const string AuditLogsView = "system.auditlogs.view";
 
+    // Master data
+    public const string UnitsManage = "core.units.manage";
+    public const string ProductCategoriesManage = "core.productcategories.manage";
+    public const string ProductsManage = "core.products.manage";
+    public const string CustomersManage = "core.customers.manage";
+    public const string VendorsManage = "core.vendors.manage";
+    public const string WarehousesManage = "inventory.warehouses.manage";
+    public const string LocationsManage = "inventory.locations.manage";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -41,7 +50,15 @@ public static class Permissions
         new PermissionDescriptor(NumberSequencesManage, "Manage number sequences"),
         new PermissionDescriptor(CurrenciesManage, "Manage currencies"),
         new PermissionDescriptor(SettingsManage, "Manage application settings"),
-        new PermissionDescriptor(AuditLogsView, "View audit log")
+        new PermissionDescriptor(AuditLogsView, "View audit log"),
+
+        new PermissionDescriptor(UnitsManage, "Manage units of measure"),
+        new PermissionDescriptor(ProductCategoriesManage, "Manage product categories"),
+        new PermissionDescriptor(ProductsManage, "Manage products"),
+        new PermissionDescriptor(CustomersManage, "Manage customers"),
+        new PermissionDescriptor(VendorsManage, "Manage vendors"),
+        new PermissionDescriptor(WarehousesManage, "Manage warehouses"),
+        new PermissionDescriptor(LocationsManage, "Manage warehouse locations")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;

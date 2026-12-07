@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MiniERP.Domain.Entities.Core;
+using MiniERP.Domain.Entities.Inventory;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Identity;
 
@@ -17,6 +18,17 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<NumberSequence> NumberSequences => Set<NumberSequence>();
     public DbSet<Currency> Currencies => Set<Currency>();
     public DbSet<ApplicationSetting> ApplicationSettings => Set<ApplicationSetting>();
+
+    // Core master data
+    public DbSet<UnitOfMeasure> UnitsOfMeasure => Set<UnitOfMeasure>();
+    public DbSet<ProductCategory> ProductCategories => Set<ProductCategory>();
+    public DbSet<Product> Products => Set<Product>();
+    public DbSet<Customer> Customers => Set<Customer>();
+    public DbSet<Vendor> Vendors => Set<Vendor>();
+
+    // Inventory
+    public DbSet<Warehouse> Warehouses => Set<Warehouse>();
+    public DbSet<Location> Locations => Set<Location>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
