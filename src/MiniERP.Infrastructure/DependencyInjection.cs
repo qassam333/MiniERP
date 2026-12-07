@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using MiniERP.Application.Common.Interfaces;
+using MiniERP.Infrastructure.Auditing;
 using MiniERP.Infrastructure.Identity;
 using MiniERP.Infrastructure.Persistence;
 using MiniERP.Infrastructure.Services;
@@ -16,8 +17,12 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("DefaultConnection")
             ?? "Server=(localdb)\\MSSQLLocalDB;Database=MiniERP;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
 
-        services.AddDbContext<MiniErpDbContext>(options =>
-            options.UseSqlServer(connectionString));
+        services.AddScoped<AuditingSaveChangesInterceptor>();
+        services.AddDbContext<MiniErpDbContext>((sp, options) =>
+        {
+            options.UseSqlServer(connectionString);
+            options.AddInterceptors(sp.GetRequiredService<AuditingSaveChangesInterceptor>());
+        });
 
         services
             .AddIdentityCore<ApplicationUser>(options =>
