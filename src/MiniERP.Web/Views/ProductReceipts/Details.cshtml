@@ -1,0 +1,36 @@
+﻿@model MiniERP.Domain.Entities.Procurement.ProductReceipt
+@{
+    ViewData["Title"] = $"Product receipt {Model.ReceiptNumber}";
+    var poNumber = ViewBag.PurchaseOrderNumber as string ?? "";
+    var vendorName = ViewBag.VendorName as string ?? "";
+    var warehouseName = ViewBag.WarehouseName as string ?? "";
+    var products = ViewBag.Products as IDictionary<long, string> ?? new Dictionary<long, string>();
+}
+<div class="mb-3">
+    <h1 class="h4 mb-1">Product receipt @Model.ReceiptNumber</h1>
+    <div class="text-muted small">PO: <a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@Model.PurchaseOrderId">@poNumber</a> · Vendor: @vendorName · Warehouse: @warehouseName · Date: @Model.ReceiptDate.ToString("yyyy-MM-dd")</div>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<div class="card mb-3"><div class="card-body">
+    <dl class="row mb-0">
+        <dt class="col-sm-2">Receipt</dt><dd class="col-sm-4">@Model.ReceiptNumber</dd>
+        <dt class="col-sm-2">Purchase order</dt><dd class="col-sm-4">@poNumber</dd>
+        <dt class="col-sm-2">Vendor</dt><dd class="col-sm-4">@vendorName</dd>
+        <dt class="col-sm-2">Warehouse</dt><dd class="col-sm-4">@warehouseName</dd>
+        <dt class="col-sm-2">Notes</dt><dd class="col-sm-10">@(Model.Notes ?? "-")</dd>
+    </dl>
+</div></div>
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Product</th><th class="text-end">Received qty</th></tr></thead>
+    <tbody>
+    @foreach (var line in Model.Lines)
+    {
+        <tr>
+            <td>@(products.TryGetValue(line.ProductId, out var name) ? name : line.ProductId.ToString())</td>
+            <td class="text-end">@line.Quantity.ToString("N2")</td>
+        </tr>
+    }
+    </tbody>
+</table>
+<a class="btn btn-outline-secondary" asp-action="Index">Back to receipts</a>
+<a class="btn btn-outline-secondary" asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@Model.PurchaseOrderId">Back to PO</a>

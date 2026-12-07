@@ -25,6 +25,8 @@
     var hasMasterData = canProducts || canCategories || canUnits || canCustomers || canVendors || canWarehouses || canLocations;
 
     var canPurchaseOrders = isAuthenticated && await CanAsync(Permissions.PurchaseOrdersRead);
+    var canProductReceipts = isAuthenticated && await CanAsync(Permissions.ProductReceiptsRead);
+    var hasProcurement = canPurchaseOrders || canProductReceipts;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -66,12 +68,13 @@
                                 </ul>
                             </li>
                         }
-                        @if (canPurchaseOrders)
+                        @if (hasProcurement)
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Procurement</a>
                                 <ul class="dropdown-menu">
-                                    <li><a class="dropdown-item" asp-controller="PurchaseOrders" asp-action="Index">Purchase orders</a></li>
+                                    @if (canPurchaseOrders) { <li><a class="dropdown-item" asp-controller="PurchaseOrders" asp-action="Index">Purchase orders</a></li> }
+                                    @if (canProductReceipts) { <li><a class="dropdown-item" asp-controller="ProductReceipts" asp-action="Index">Product receipts</a></li> }
                                 </ul>
                             </li>
                         }
@@ -128,3 +131,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
+

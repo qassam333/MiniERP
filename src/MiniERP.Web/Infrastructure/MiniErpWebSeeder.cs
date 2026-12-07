@@ -66,14 +66,15 @@ public static class MiniErpWebSeeder
             await db.SaveChangesAsync();
         }
 
-        if (!await db.NumberSequences.AnyAsync(x => x.CompanyId == company.RecId))
+        var existingSeq = await db.NumberSequences.Where(x => x.CompanyId == company.RecId).Select(x => x.SequenceCode).ToListAsync();
+        var required = new[] { ("PO", "PO-"), ("GRN", "GRN-"), ("SO", "SO-"), ("JV", "JV-") };
+        foreach (var (code, prefix) in required)
         {
-            db.NumberSequences.AddRange(
-                new NumberSequence(company.RecId, company.DataAreaId, "PO", "PO-", 1, 6),
-                new NumberSequence(company.RecId, company.DataAreaId, "SO", "SO-", 1, 6),
-                new NumberSequence(company.RecId, company.DataAreaId, "JV", "JV-", 1, 6));
-            await db.SaveChangesAsync();
+            if (!existingSeq.Contains(code, StringComparer.OrdinalIgnoreCase))
+                db.NumberSequences.Add(new NumberSequence(company.RecId, company.DataAreaId, code, prefix, 1, 6));
         }
+        if (db.ChangeTracker.HasChanges())
+            await db.SaveChangesAsync();
     }
 
     private static async Task SeedAdministratorPermissionsAsync(RoleManager<IdentityRole> roleManager)
@@ -100,7 +101,7 @@ public static class MiniErpWebSeeder
         db.Currencies.AddRange(
             new Currency("KWD", "Kuwaiti Dinar", "KD", 3, isBaseCurrency: true),
             new Currency("USD", "US Dollar", "$", 2),
-            new Currency("EUR", "Euro", "€", 2));
+            new Currency("EUR", "Euro", "?", 2));
         await db.SaveChangesAsync();
     }
 

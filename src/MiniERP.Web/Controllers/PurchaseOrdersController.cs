@@ -70,6 +70,7 @@ public sealed class PurchaseOrdersController : Controller
             .ToDictionaryAsync(p => p.RecId, p => p.ProductNumber + " - " + p.Name);
         ViewBag.CanManage = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.PurchaseOrdersManage))).Succeeded;
         ViewBag.CanApprove = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.PurchaseOrdersApprove))).Succeeded;
+        ViewBag.CanReceive = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.ProductReceiptsManage))).Succeeded;
         return View(order);
     }
 
@@ -250,3 +251,4 @@ public sealed class PurchaseOrdersController : Controller
             .ToListAsync();
     }
 }
+

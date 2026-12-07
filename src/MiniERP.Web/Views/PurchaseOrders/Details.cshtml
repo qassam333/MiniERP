@@ -6,6 +6,7 @@
     var products = ViewBag.Products as IDictionary<long, string> ?? new Dictionary<long, string>();
     var canManage = ViewBag.CanManage is bool b && b;
     var canApprove = ViewBag.CanApprove is bool a && a;
+    var canReceive = ViewBag.CanReceive is bool r && r;
 }
 <div class="d-flex justify-content-between align-items-start mb-3">
     <div>
@@ -27,7 +28,7 @@
 </div></div>
 
 <table class="table table-sm table-striped align-middle">
-    <thead><tr><th>#</th><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Line amount</th></tr></thead>
+    <thead><tr><th>#</th><th>Product</th><th class="text-end">Qty</th><th class="text-end">Received</th><th class="text-end">Remaining</th><th class="text-end">Unit price</th><th class="text-end">Line amount</th></tr></thead>
     <tbody>
     @foreach (var line in Model.Lines.OrderBy(l => l.LineNumber))
     {
@@ -35,12 +36,14 @@
             <td>@line.LineNumber</td>
             <td>@(products.TryGetValue(line.ProductId, out var name) ? name : line.ProductId.ToString())</td>
             <td class="text-end">@line.Quantity.ToString("N2")</td>
+            <td class="text-end">@line.ReceivedQuantity.ToString("N2")</td>
+            <td class="text-end">@line.RemainingQuantity.ToString("N2")</td>
             <td class="text-end">@line.UnitPrice.ToString("N2")</td>
             <td class="text-end">@line.LineAmount.ToString("N2")</td>
         </tr>
     }
     </tbody>
-    <tfoot><tr><th colspan="4" class="text-end">Total</th><th class="text-end">@Model.TotalAmount.ToString("N2") @Model.CurrencyCode</th></tr></tfoot>
+    <tfoot><tr><th colspan="6" class="text-end">Total</th><th class="text-end">@Model.TotalAmount.ToString("N2") @Model.CurrencyCode</th></tr></tfoot>
 </table>
 
 <div class="d-flex gap-2">
@@ -58,6 +61,10 @@
     @if (canApprove && Model.Status == PurchaseOrderStatus.Approved)
     {
         <form asp-action="Confirm" asp-route-id="@Model.RecId" method="post"><button class="btn btn-success" type="submit">Confirm</button></form>
+    }
+    @if (canReceive && (Model.Status == PurchaseOrderStatus.Confirmed || Model.Status == PurchaseOrderStatus.PartiallyReceived))
+    {
+        <a class="btn btn-primary" asp-controller="ProductReceipts" asp-action="Create" asp-route-purchaseOrderId="@Model.RecId">Receive goods</a>
     }
     @if (canManage && (Model.Status == PurchaseOrderStatus.Submitted || Model.Status == PurchaseOrderStatus.Approved || Model.Status == PurchaseOrderStatus.Rejected))
     {

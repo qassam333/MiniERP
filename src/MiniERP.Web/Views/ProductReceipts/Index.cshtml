@@ -1,0 +1,27 @@
+﻿@model MiniERP.Web.ViewModels.ProductReceiptListViewModel
+@{
+    ViewData["Title"] = "Product receipts";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Product receipts</h1>
+        <p class="text-muted small mb-0">Goods received against purchase orders (GRN).</p>
+    </div>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Receipt</th><th>PO</th><th>Vendor</th><th>Date</th><th>Warehouse</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td class="fw-semibold">@item.ReceiptNumber</td>
+            <td>@item.PurchaseOrderNumber</td>
+            <td>@item.VendorName</td>
+            <td>@item.ReceiptDate.ToString("yyyy-MM-dd")</td>
+            <td>@item.WarehouseName</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.RecId">Open</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
