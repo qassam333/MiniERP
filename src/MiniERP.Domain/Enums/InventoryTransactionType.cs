@@ -2,11 +2,10 @@
 
 public enum InventoryTransactionType
 {
-    PurchaseReceipt = 1,
-    SalesShipment = 2,
-    TransferReceipt = 3,
-    TransferIssue = 4,
-    PositiveAdjustment = 5,
-    NegativeAdjustment = 6,
-    OpeningBalance = 7
+    Receipt = 1,
+    Issue = 2,
+    AdjustmentIn = 3,
+    AdjustmentOut = 4,
+    TransferOut = 5,
+    TransferIn = 6
 }

@@ -40,7 +40,9 @@ public static class DependencyInjection
         services.AddScoped<IDateTime, SystemDateTime>();
         services.AddScoped<ICompanyContextService, CompanyContextService>();
         services.AddScoped<INumberSequenceService, NumberSequenceService>();
+        services.AddScoped<IInventoryService, InventoryService>();
 
         return services;
     }
 }
+

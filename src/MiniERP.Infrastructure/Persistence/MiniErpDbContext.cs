@@ -30,6 +30,9 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     // Inventory
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
     public DbSet<Location> Locations => Set<Location>();
+    public DbSet<InventoryTransaction> InventoryTransactions => Set<InventoryTransaction>();
+    public DbSet<InventoryOnHand> InventoryOnHands => Set<InventoryOnHand>();
+    public DbSet<InventoryReservation> InventoryReservations => Set<InventoryReservation>();
 
     // Procurement
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
