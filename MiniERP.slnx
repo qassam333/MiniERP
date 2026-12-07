@@ -1,0 +1,14 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/MiniERP.Application/MiniERP.Application.csproj" />
+    <Project Path="src/MiniERP.Contracts/MiniERP.Contracts.csproj" />
+    <Project Path="src/MiniERP.Domain/MiniERP.Domain.csproj" />
+    <Project Path="src/MiniERP.Infrastructure/MiniERP.Infrastructure.csproj" />
+    <Project Path="src/MiniERP.Web/MiniERP.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/MiniERP.ArchitectureTests/MiniERP.ArchitectureTests.csproj" />
+    <Project Path="tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj" />
+    <Project Path="tests/MiniERP.UnitTests/MiniERP.UnitTests.csproj" />
+  </Folder>
+</Solution>

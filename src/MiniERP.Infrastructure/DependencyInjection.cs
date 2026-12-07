@@ -1,0 +1,41 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using MiniERP.Application.Common.Interfaces;
+using MiniERP.Infrastructure.Identity;
+using MiniERP.Infrastructure.Persistence;
+using MiniERP.Infrastructure.Services;
+
+namespace MiniERP.Infrastructure;
+
+public static class DependencyInjection
+{
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
+    {
+        var connectionString = configuration.GetConnectionString("DefaultConnection")
+            ?? "Server=(localdb)\\MSSQLLocalDB;Database=MiniERP;Trusted_Connection=True;MultipleActiveResultSets=true;TrustServerCertificate=True";
+
+        services.AddDbContext<MiniErpDbContext>(options =>
+            options.UseSqlServer(connectionString));
+
+        services
+            .AddIdentityCore<ApplicationUser>(options =>
+            {
+                options.Password.RequiredLength = 8;
+                options.Password.RequireDigit = true;
+                options.Password.RequireUppercase = true;
+                options.Password.RequireNonAlphanumeric = false;
+                options.User.RequireUniqueEmail = true;
+            })
+            .AddRoles<IdentityRole>()
+            .AddEntityFrameworkStores<MiniErpDbContext>()
+            .AddSignInManager();
+
+        services.AddScoped<IDateTime, SystemDateTime>();
+        services.AddScoped<ICompanyContextService, CompanyContextService>();
+        services.AddScoped<INumberSequenceService, NumberSequenceService>();
+
+        return services;
+    }
+}

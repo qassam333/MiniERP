@@ -1,0 +1,63 @@
+﻿@model MiniERP.Web.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex align-items-end justify-content-between mb-4">
+    <div>
+        <h1 class="h3 mb-1">MiniERP Dashboard</h1>
+        <p class="text-muted mb-0">AX 2012-inspired enterprise resource planning portfolio project.</p>
+    </div>
+    <div class="text-end">
+        <div class="small text-muted">Environment</div>
+        <span class="badge text-bg-secondary">@Model.EnvironmentName</span>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Active company</div>
+                <div class="fs-5 fw-semibold">@Model.CompanyName</div>
+                <div class="text-muted small">@(Model.DataAreaId ?? "DataAreaId not selected")</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Foundation status</div>
+                <div class="fs-5 fw-semibold">Skeleton ready</div>
+                <div class="text-muted small">Solution, projects, layers, and baseline UI created.</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-body">
+                <div class="text-muted small">Next phase</div>
+                <div class="fs-5 fw-semibold">Phase 1 — Foundation</div>
+                <div class="text-muted small">Identity, company context, DbContext, audit, number sequences.</div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="h5 mb-3">Modules</h2>
+<div class="row g-3">
+@foreach (var module in Model.Modules)
+{
+    <div class="col-md-6 col-xl-4">
+        <div class="card h-100 shadow-sm">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h3 class="h6 mb-0">@module.Name</h3>
+                    <span class="badge @(module.Status == "Foundation" ? "text-bg-primary" : "text-bg-light")">@module.Status</span>
+                </div>
+                <p class="text-muted small mb-0">@module.Description</p>
+            </div>
+        </div>
+    </div>
+}
+</div>

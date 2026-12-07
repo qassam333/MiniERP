@@ -1,0 +1,34 @@
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+using MiniERP.Domain.Entities.System;
+using MiniERP.Infrastructure.Identity;
+
+namespace MiniERP.Infrastructure.Persistence;
+
+public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
+{
+    public MiniErpDbContext(DbContextOptions<MiniErpDbContext> options) : base(options) { }
+
+    public DbSet<Company> Companies => Set<Company>();
+    public DbSet<UserCompany> UserCompanies => Set<UserCompany>();
+    public DbSet<AuditLog> AuditLogs => Set<AuditLog>();
+    public DbSet<NumberSequence> NumberSequences => Set<NumberSequence>();
+
+    protected override void OnModelCreating(ModelBuilder builder)
+    {
+        base.OnModelCreating(builder);
+
+        builder.HasDefaultSchema("System");
+        builder.ApplyConfigurationsFromAssembly(typeof(MiniErpDbContext).Assembly);
+
+        // Identity tables in System schema for clarity
+        builder.Entity<ApplicationUser>().ToTable("Users");
+        builder.Entity<IdentityRole>().ToTable("Roles");
+        builder.Entity<IdentityUserRole<string>>().ToTable("UserRoles");
+        builder.Entity<IdentityUserClaim<string>>().ToTable("UserClaims");
+        builder.Entity<IdentityUserLogin<string>>().ToTable("UserLogins");
+        builder.Entity<IdentityRoleClaim<string>>().ToTable("RoleClaims");
+        builder.Entity<IdentityUserToken<string>>().ToTable("UserTokens");
+    }
+}
