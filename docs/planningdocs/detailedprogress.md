@@ -341,3 +341,90 @@ Reason: Enforces data integrity at the database level (company isolation, unique
 
 Reason: Exposes master-data entities to EF Core and query code.
 
+
+---
+
+## Commit `fe19c9b` — `feat(data): add master data migration for products partners and warehouses`
+
+### `src/MiniERP.Infrastructure/Persistence/Migrations/20261207151409_MasterData.cs` (generated, by section)
+- `Up` creates `Core.UnitsOfMeasure` table (global UOMs).
+- Creates `Core.ProductCategories` with FK to `System.Companies` (company-scoped categories).
+- Creates `Core.Customers` and `Core.Vendors` with company FK and money/terms columns.
+- Creates `Inventory.Warehouses` (company-scoped) and `Inventory.Locations` (scoped to company + warehouse).
+- Creates `Core.Products` with FKs to Company, Category (nullable), and UnitOfMeasure.
+- Creates unique indexes enforcing per-company business keys (`ProductNumber`, `AccountNumber`, `WarehouseCode`, `LocationCode` per warehouse, etc.).
+- `Down` drops tables in reverse FK order.
+
+Reason: Persists Milestone 2 master-data schema with DB-level integrity.
+
+## Commit `27cf07c` — `feat(masterdata): add master data CRUD screens and navigation`
+
+### `src/MiniERP.Web/ViewModels/MasterDataViewModels.cs`
+- Defines list/row/edit view models for Units, Product Categories, Products, Customers, Vendors, Warehouses, Locations.
+- Uses DataAnnotations (`Required`, `StringLength`, `Range`, `EmailAddress`, `Display`) for server-side/UI validation.
+- Uses `SelectOption(long Id, string Label)` records for dropdowns.
+- Keeps edit models UI-specific (separate from domain entities) to avoid over-posting and keep domain invariants in domain.
+
+### Controllers (Units/ProductCategories/Products/Customers/Vendors/Warehouses/Locations)
+- Each controller is protected by a permission policy (`[Authorize(Policy = "Permission:...")]`).
+- Company-scoped controllers resolve active company from `ICompanyContextService` and load company DataAreaId from DB; they redirect to company selection if missing.
+- Queries always filter by `CompanyId` (server-side company isolation).
+- Create checks duplicates using normalized business keys (uppercased code/account/product number).
+- Edit loads entity by `RecId` AND `CompanyId` to prevent cross-company access.
+- Product/location controllers validate foreign keys belong to the same company and are active.
+- Product/location controllers populate dropdown options only from active, same-company records (or global active units).
+
+Reason: Implements M2 CRUD with the same server-side security and company-isolation rules established in M1.
+
+### Views (`Views/Units|ProductCategories|Products|Customers|Vendors|Warehouses|Locations`)
+- Index pages: list records, show status badges, provide New/Edit actions, show company-selection warning.
+- Edit pages: post to Create/Edit, show validation summary/field errors, make business keys read-only after creation, include anti-forgery token via normal form tag helpers.
+- Product edit includes category/unit dropdowns and inactive-product note.
+- Locations index supports warehouse filter; warehouse index links to Locations.
+
+Reason: Minimal but usable AX-style maintenance screens; business keys immutable after create to avoid breaking references.
+
+### `src/MiniERP.Web/Views/Shared/_Layout.cshtml`
+- Adds permission checks for master-data permissions.
+- Adds a "Master data" nav dropdown visible only when the user has at least one related permission.
+- Menu links are rendered per permission (least privilege).
+
+Reason: Users should only see screens they are authorized to use.
+
+## Commit `2b63da6` — `feat(masterdata): seed demo master data for default company`
+
+### `src/MiniERP.Web/Infrastructure/MasterDataSeeder.cs`
+- Seeds global units (`PCS`, `EA`, `KG`, `BOX`) if missing.
+- Seeds demo USMF categories/products/customers/vendors/warehouses/locations only when absent.
+- Uses domain constructors/methods so seeded data passes the same validation rules.
+
+### `src/MiniERP.Web/Infrastructure/WebAppBootstrap.cs`
+- Calls `MasterDataSeeder.SeedAsync` after system seeding in Development.
+
+Reason: Gives a usable demo dataset for manual testing and future milestone scenarios.
+
+## Commit `0df988d` — `test(domain): cover master data entity validation and normalization`
+
+### `tests/MiniERP.UnitTests/Domain/MasterDataEntityTests.cs`
+- Verifies Product normalizes number/name/currency and rejects negative prices.
+- Verifies Customer/Vendor require account number/name and normalize values.
+- Verifies Warehouse/Location normalize codes and reject invalid warehouse linkage.
+
+Reason: Protects core invariants that controllers and future workflows depend on.
+
+## Verification evidence
+
+- `dotnet build MiniERP.slnx` — succeeded (warnings only from existing package vulnerability advisories).
+- `dotnet test MiniERP.slnx` — passed: 10 unit, 5 integration, 2 architecture (17 total).
+
+## Milestone 2 status (A-G)
+
+- A. Domain entities/enums: done.
+- B. EF configurations + DbSets: done.
+- C. Migration: done.
+- D. Permissions + navigation: done.
+- E. CRUD controllers/view models/views: done.
+- F. Demo seed data: done.
+- G. Unit tests + verification: done.
+
+M2 remaining hardening (next): dedicated integration tests for master-data CRUD + company isolation and SQL Server-backed constraint/concurrency tests.
