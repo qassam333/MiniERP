@@ -1,0 +1,27 @@
+﻿@model MiniERP.Web.ViewModels.ProductEditViewModel
+@{ ViewData["Title"] = Model.IsNew ? "Create product" : "Edit product"; }
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+<div class="row"><div class="col-lg-8">
+<form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@Model.RecId">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="ProductNumber" class="form-label"></label><input asp-for="ProductNumber" class="form-control" readonly="@(!Model.IsNew)" /><span asp-validation-for="ProductNumber" class="text-danger small"></span></div>
+        <div class="col-md-8 mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+    </div>
+    <div class="mb-3"><label asp-for="Description" class="form-label"></label><textarea asp-for="Description" class="form-control" rows="2"></textarea></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="ProductType" class="form-label"></label><select asp-for="ProductType" class="form-select" asp-items="Html.GetEnumSelectList<MiniERP.Domain.Enums.ProductType>()"></select></div>
+        <div class="col-md-4 mb-3"><label asp-for="CategoryId" class="form-label"></label><select asp-for="CategoryId" class="form-select"><option value="">-- none --</option>@foreach (var o in Model.CategoryOptions){<option value="@o.Id" selected="@(Model.CategoryId==o.Id)">@o.Label</option>}</select><span asp-validation-for="CategoryId" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="UnitOfMeasureId" class="form-label"></label><select asp-for="UnitOfMeasureId" class="form-select"><option value="">-- select --</option>@foreach (var o in Model.UnitOptions){<option value="@o.Id" selected="@(Model.UnitOfMeasureId==o.Id)">@o.Label</option>}</select><span asp-validation-for="UnitOfMeasureId" class="text-danger small"></span></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="DefaultCurrencyCode" class="form-label"></label><input asp-for="DefaultCurrencyCode" class="form-control" /><span asp-validation-for="DefaultCurrencyCode" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="BasePurchasePrice" class="form-label"></label><input asp-for="BasePurchasePrice" class="form-control" /><span asp-validation-for="BasePurchasePrice" class="text-danger small"></span></div>
+        <div class="col-md-4 mb-3"><label asp-for="BaseSalesPrice" class="form-label"></label><input asp-for="BaseSalesPrice" class="form-control" /><span asp-validation-for="BaseSalesPrice" class="text-danger small"></span></div>
+    </div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label><div class="form-text">Inactive products are blocked from new transactions.</div></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -1,0 +1,25 @@
+﻿@model MiniERP.Web.ViewModels.VendorEditViewModel
+@{ ViewData["Title"] = Model.IsNew ? "Create vendor" : "Edit vendor"; }
+<h1 class="h4 mb-3">@ViewData["Title"]</h1>
+<div class="row"><div class="col-lg-8">
+<form method="post" asp-action="@(Model.IsNew ? "Create" : "Edit")" asp-route-id="@Model.RecId">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="AccountNumber" class="form-label"></label><input asp-for="AccountNumber" class="form-control" readonly="@(!Model.IsNew)" /><span asp-validation-for="AccountNumber" class="text-danger small"></span></div>
+        <div class="col-md-8 mb-3"><label asp-for="Name" class="form-label"></label><input asp-for="Name" class="form-control" /><span asp-validation-for="Name" class="text-danger small"></span></div>
+    </div>
+    <div class="row">
+        <div class="col-md-6 mb-3"><label asp-for="ContactName" class="form-label"></label><input asp-for="ContactName" class="form-control" /></div>
+        <div class="col-md-6 mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" /><span asp-validation-for="Email" class="text-danger small"></span></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="Phone" class="form-label"></label><input asp-for="Phone" class="form-control" /></div>
+        <div class="col-md-4 mb-3"><label asp-for="CurrencyCode" class="form-label"></label><input asp-for="CurrencyCode" class="form-control" /></div>
+        <div class="col-md-4 mb-3"><label asp-for="PaymentTermsDays" class="form-label"></label><input asp-for="PaymentTermsDays" class="form-control" /></div>
+    </div>
+    <div class="form-check mb-3"><input asp-for="IsActive" class="form-check-input" /><label asp-for="IsActive" class="form-check-label"></label></div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+</div></div>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

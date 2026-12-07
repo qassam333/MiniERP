@@ -1,0 +1,23 @@
+﻿@model MiniERP.Web.ViewModels.WarehouseListViewModel
+@{ ViewData["Title"] = "Warehouses"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div><h1 class="h4 mb-0">Warehouses</h1><p class="text-muted small mb-0">Company-scoped warehouses (AX-inspired InventLocation).</p></div>
+    <a class="btn btn-primary" asp-action="Create">New warehouse</a>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Code</th><th>Name</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td class="fw-semibold">@item.WarehouseCode</td><td>@item.Name</td>
+            <td>@if (item.IsActive){<span class="badge text-bg-success">Active</span>}else{<span class="badge text-bg-secondary">Inactive</span>}</td>
+            <td class="text-end">
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Locations" asp-action="Index" asp-route-warehouseId="@item.RecId">Locations</a>
+                <a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@item.RecId">Edit</a>
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>

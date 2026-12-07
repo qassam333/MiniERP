@@ -14,6 +14,15 @@
     var canSettings = isAuthenticated && await CanAsync(Permissions.SettingsManage);
     var canAuditLogs = isAuthenticated && await CanAsync(Permissions.AuditLogsView);
     var hasSystemAccess = canUsers || canRoles || canCompanies || canNumberSequences || canCurrencies || canSettings || canAuditLogs;
+
+    var canProducts = isAuthenticated && await CanAsync(Permissions.ProductsManage);
+    var canCategories = isAuthenticated && await CanAsync(Permissions.ProductCategoriesManage);
+    var canUnits = isAuthenticated && await CanAsync(Permissions.UnitsManage);
+    var canCustomers = isAuthenticated && await CanAsync(Permissions.CustomersManage);
+    var canVendors = isAuthenticated && await CanAsync(Permissions.VendorsManage);
+    var canWarehouses = isAuthenticated && await CanAsync(Permissions.WarehousesManage);
+    var canLocations = isAuthenticated && await CanAsync(Permissions.LocationsManage);
+    var hasMasterData = canProducts || canCategories || canUnits || canCustomers || canVendors || canWarehouses || canLocations;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -38,40 +47,35 @@
                 <div class="navbar-collapse collapse d-lg-inline-flex justify-content-between">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-controller="Home" asp-action="Index">Dashboard</a></li>
+                        @if (hasMasterData)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Master data</a>
+                                <ul class="dropdown-menu">
+                                    @if (canProducts) { <li><a class="dropdown-item" asp-controller="Products" asp-action="Index">Products</a></li> }
+                                    @if (canCategories) { <li><a class="dropdown-item" asp-controller="ProductCategories" asp-action="Index">Product categories</a></li> }
+                                    @if (canUnits) { <li><a class="dropdown-item" asp-controller="Units" asp-action="Index">Units of measure</a></li> }
+                                    @if (canCustomers || canVendors) { <li><hr class="dropdown-divider" /></li> }
+                                    @if (canCustomers) { <li><a class="dropdown-item" asp-controller="Customers" asp-action="Index">Customers</a></li> }
+                                    @if (canVendors) { <li><a class="dropdown-item" asp-controller="Vendors" asp-action="Index">Vendors</a></li> }
+                                    @if (canWarehouses || canLocations) { <li><hr class="dropdown-divider" /></li> }
+                                    @if (canWarehouses) { <li><a class="dropdown-item" asp-controller="Warehouses" asp-action="Index">Warehouses</a></li> }
+                                    @if (canLocations) { <li><a class="dropdown-item" asp-controller="Locations" asp-action="Index">Locations</a></li> }
+                                </ul>
+                            </li>
+                        }
                         @if (hasSystemAccess)
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">System</a>
                                 <ul class="dropdown-menu">
-                                    @if (canCompanies)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Companies" asp-action="Index">Companies</a></li>
-                                    }
-                                    @if (canUsers)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Users" asp-action="Index">Users</a></li>
-                                    }
-                                    @if (canRoles)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Roles" asp-action="Index">Roles &amp; permissions</a></li>
-                                    }
-                                    @if (canNumberSequences)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="NumberSequences" asp-action="Index">Number sequences</a></li>
-                                    }
-                                    @if (canCurrencies)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Currencies" asp-action="Index">Currencies</a></li>
-                                    }
-                                    @if (canSettings)
-                                    {
-                                        <li><a class="dropdown-item" asp-controller="Settings" asp-action="Index">Application settings</a></li>
-                                    }
-                                    @if (canAuditLogs)
-                                    {
-                                        <li><hr class="dropdown-divider" /></li>
-                                        <li><a class="dropdown-item" asp-controller="AuditLogs" asp-action="Index">Audit log</a></li>
-                                    }
+                                    @if (canCompanies) { <li><a class="dropdown-item" asp-controller="Companies" asp-action="Index">Companies</a></li> }
+                                    @if (canUsers) { <li><a class="dropdown-item" asp-controller="Users" asp-action="Index">Users</a></li> }
+                                    @if (canRoles) { <li><a class="dropdown-item" asp-controller="Roles" asp-action="Index">Roles &amp; permissions</a></li> }
+                                    @if (canNumberSequences) { <li><a class="dropdown-item" asp-controller="NumberSequences" asp-action="Index">Number sequences</a></li> }
+                                    @if (canCurrencies) { <li><a class="dropdown-item" asp-controller="Currencies" asp-action="Index">Currencies</a></li> }
+                                    @if (canSettings) { <li><a class="dropdown-item" asp-controller="Settings" asp-action="Index">Application settings</a></li> }
+                                    @if (canAuditLogs) { <li><hr class="dropdown-divider" /></li><li><a class="dropdown-item" asp-controller="AuditLogs" asp-action="Index">Audit log</a></li> }
                                 </ul>
                             </li>
                         }
