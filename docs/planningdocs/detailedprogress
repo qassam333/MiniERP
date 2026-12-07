@@ -601,3 +601,41 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 - G. Product receipts / GRN + partial receiving: not started.
 - H. Vendor invoice matching: not started.
 - I. Approval/workflow engine integration (beyond simple status actions): not started.
+
+### G. Product receipts / GRN + partial receiving (implemented)
+
+#### Domain (`5007345`)
+- `PurchaseOrderStatus` extended with `PartiallyReceived = 6`, `Received = 7`.
+- `PurchaseOrderLine` gained `ReceivedQuantity`, `ApplyReceipt(quantity)` (validates >0 and not over ordered), and `RemainingQuantity`.
+- `PurchaseOrder.ApplyReceipt(lineId, quantity)` enforces status must be Confirmed/PartiallyReceived, finds line, applies receipt, then sets status to `Received` or `PartiallyReceived` based on remaining quantities.
+- `PurchaseOrder.Cancel()` now also blocks cancellation for PartiallyReceived/Received orders.
+- Added `ProductReceipt` aggregate (company-scoped) with `ReceiptNumber`, `PurchaseOrderId`, `VendorId`, `ReceiptDate`, `WarehouseId`, `Notes`, and receipt lines.
+- Added `ProductReceiptLine` (company-scoped) with `PurchaseOrderLineId`, `ProductId`, `Quantity` and validation.
+
+#### EF / migration (`5007345`, `ceb7d50`)
+- Updated `PurchaseOrderLineConfiguration` to map `ReceivedQuantity` (`decimal(19,4)`).
+- Added `ProductReceiptConfiguration` / `ProductReceiptLineConfiguration` (Procurement schema tables `ProductReceipts`, `ProductReceiptLines`, unique receipt number per company, unique PO-line per receipt, restrict FKs to company/PO/vendor/warehouse/product/PO line).
+- Registered `ProductReceipts`/`ProductReceiptLines` DbSets in `MiniErpDbContext`.
+- Migration `20261207224600_ProcurementProductReceipts` adds receipt tables and `ReceivedQuantity` column.
+
+#### Permissions / seeding
+- Added permissions `procurement.productreceipts.read` and `procurement.productreceipts.manage` (and fixed `Permissions.cs` to retain `ClaimType`/`AppRoles` after accidental omission during edit; amended into `ceb7d50` before push).
+- Seeder now ensures `GRN` number sequence exists for USMF.
+
+#### Web UI (`9f6b4a1`)
+- `ProductReceiptViewModels.cs`: create/list/details view models; per-line `ReceiveNow` input with ordered/received/remaining display.
+- `ProductReceiptsController`: company-scoped Index/Details/Create (GET/POST). Create validates active company, PO is Confirmed/PartiallyReceived, warehouse belongs to company, receipt quantities >0 and <= remaining; allocates GRN number; applies receipt to PO lines and posts receipt atomically via one `SaveChangesAsync()`.
+- Views: `ProductReceipts/Index.cshtml`, `Create.cshtml`, `Details.cshtml`.
+- `PurchaseOrders/Details.cshtml` shows received/remaining columns and a "Receive goods" button when status is Confirmed/PartiallyReceived and user has receipt-manage permission.
+- `PurchaseOrdersController.Details` sets `ViewBag.CanReceive`.
+- `_Layout.cshtml` adds Product receipts nav link under Procurement.
+
+#### Tests (`9f6b4a1`, `5822f73`)
+- `tests/MiniERP.UnitTests/Domain/ProductReceiptTests.cs`: partial-then-full receipt updates line quantities and PO status; rejects over-receipt and receiving unconfirmed PO.
+- `tests/MiniERP.IntegrationTests/Web/ProductReceiptTests.cs`: admin posts partial receipt via HTTP form; asserts redirect/details and DB state (PO PartiallyReceived, line received qty, receipt row). Also verifies cross-company receipt details returns NotFound.
+
+#### Verification evidence (GRN slice)
+- `dotnet build src/MiniERP.Web/MiniERP.Web.csproj` - passed (0 errors, warnings only).
+- `dotnet test tests/MiniERP.UnitTests/MiniERP.UnitTests.csproj --filter ProductReceiptTests` - passed (2/2).
+- `dotnet test tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj --filter ProductReceiptTests` - passed (2/2).
+- `dotnet test MiniERP.slnx` - passed: 16 unit, 11 integration, 2 architecture (29 total).
