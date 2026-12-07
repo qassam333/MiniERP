@@ -428,3 +428,39 @@ Reason: Protects core invariants that controllers and future workflows depend on
 - G. Unit tests + verification: done.
 
 M2 remaining hardening (next): dedicated integration tests for master-data CRUD + company isolation and SQL Server-backed constraint/concurrency tests.
+
+### `tests/MiniERP.IntegrationTests/Web/MasterDataTests.cs` (line by line)
+- `using System.Net;` — For HTTP status assertions.
+- `using System.Text.RegularExpressions;` — For extracting anti-forgery token from HTML.
+- `using Microsoft.EntityFrameworkCore;` — For DB setup/queries.
+- `using Microsoft.Extensions.DependencyInjection;` — For creating scopes.
+- `using MiniERP.Domain.Entities.Core;` — Uses `Product`/`UnitOfMeasure` for test data setup.
+- `using MiniERP.Infrastructure.Persistence;` — Accesses DbContext.
+- `namespace MiniERP.IntegrationTests.Web;` — Integration test namespace.
+- `public sealed class MasterDataTests : IClassFixture<MiniErpWebApplicationFactory>` — Test class using shared test factory.
+- `private static readonly Regex TokenRegex = ...` — Compiled regex to find hidden anti-forgery token value.
+- `private readonly MiniErpWebApplicationFactory _factory;` — Stores factory.
+- Constructor stores factory.
+- `Admin_CanCreateCustomer_InActiveCompany_AndItIsListed` test:
+  - Seeds base foundation data (admin/company/roles).
+  - Creates HTTP client with redirects disabled so we can assert redirects.
+  - Signs in and selects USMF company.
+  - GETs create form to obtain anti-forgery token.
+  - POSTs a valid customer payload including token.
+  - Asserts redirect to `/Customers`.
+  - GETs index and asserts created account number/name appear.
+- `CompanyScope_PreventsEditingForeignCompanyProduct` test:
+  - Seeds foundation data.
+  - Creates a product in the foreign company directly in DB (simulates data existing outside active company).
+  - Signs in as admin but selects USMF.
+  - Requests edit page for foreign product id.
+  - Asserts `NotFound` (controller scopes query by active company).
+- `SignInAndSelectCompanyAsync` helper:
+  - Loads login page, extracts token, posts credentials, asserts redirect.
+  - Looks up company id by DataAreaId.
+  - Loads company selection page, extracts token, posts selected company, asserts redirect.
+- `ExtractToken` helper:
+  - Matches regex and fails test with clear message if token missing.
+
+Reason: Proves M2 screens work end-to-end and company isolation is enforced server-side (not just by hiding UI).
+
