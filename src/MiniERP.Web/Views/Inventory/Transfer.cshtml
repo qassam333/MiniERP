@@ -1,0 +1,21 @@
+﻿@model MiniERP.Web.ViewModels.InventoryTransferViewModel
+@{
+    ViewData["Title"] = "Inventory transfer";
+}
+<h1 class="h4 mb-3">Inventory transfer</h1>
+<form method="post" asp-action="Transfer">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="ProductId" class="form-label"></label><select asp-for="ProductId" class="form-select"><option value="">-- select product --</option>@foreach (var o in Model.ProductOptions){<option value="@o.Id" selected="@(Model.ProductId==o.Id)">@o.Label</option>}</select></div>
+        <div class="col-md-3 mb-3"><label asp-for="FromWarehouseId" class="form-label"></label><select asp-for="FromWarehouseId" class="form-select"><option value="">-- from --</option>@foreach (var o in Model.WarehouseOptions){<option value="@o.Id" selected="@(Model.FromWarehouseId==o.Id)">@o.Label</option>}</select></div>
+        <div class="col-md-3 mb-3"><label asp-for="ToWarehouseId" class="form-label"></label><select asp-for="ToWarehouseId" class="form-select"><option value="">-- to --</option>@foreach (var o in Model.WarehouseOptions){<option value="@o.Id" selected="@(Model.ToWarehouseId==o.Id)">@o.Label</option>}</select></div>
+        <div class="col-md-2 mb-3"><label asp-for="Quantity" class="form-label"></label><input asp-for="Quantity" class="form-control" /></div>
+    </div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="ReferenceNumber" class="form-label"></label><input asp-for="ReferenceNumber" class="form-control" /></div>
+        <div class="col-md-8 mb-3"><label asp-for="Notes" class="form-label"></label><input asp-for="Notes" class="form-control" /></div>
+    </div>
+    <button class="btn btn-primary" type="submit">Post transfer</button>
+    <a asp-action="OnHand" class="btn btn-outline-secondary">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

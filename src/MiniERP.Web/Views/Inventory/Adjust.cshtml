@@ -1,0 +1,18 @@
+﻿@model MiniERP.Web.ViewModels.InventoryAdjustmentViewModel
+@{
+    ViewData["Title"] = "Inventory adjustment";
+}
+<h1 class="h4 mb-3">Inventory adjustment</h1>
+<form method="post" asp-action="Adjust">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="ProductId" class="form-label"></label><select asp-for="ProductId" class="form-select"><option value="">-- select product --</option>@foreach (var o in Model.ProductOptions){<option value="@o.Id" selected="@(Model.ProductId==o.Id)">@o.Label</option>}</select></div>
+        <div class="col-md-4 mb-3"><label asp-for="WarehouseId" class="form-label"></label><select asp-for="WarehouseId" class="form-select"><option value="">-- select warehouse --</option>@foreach (var o in Model.WarehouseOptions){<option value="@o.Id" selected="@(Model.WarehouseId==o.Id)">@o.Label</option>}</select></div>
+        <div class="col-md-2 mb-3"><label asp-for="DeltaQuantity" class="form-label"></label><input asp-for="DeltaQuantity" class="form-control" /></div>
+        <div class="col-md-2 mb-3"><label asp-for="ReferenceNumber" class="form-label"></label><input asp-for="ReferenceNumber" class="form-control" /></div>
+    </div>
+    <div class="mb-3"><label asp-for="Reason" class="form-label"></label><input asp-for="Reason" class="form-control" /></div>
+    <button class="btn btn-primary" type="submit">Post adjustment</button>
+    <a asp-action="OnHand" class="btn btn-outline-secondary">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

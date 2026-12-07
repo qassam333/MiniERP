@@ -1,0 +1,27 @@
+﻿@model MiniERP.Web.ViewModels.InventoryOnHandListViewModel
+@{
+    ViewData["Title"] = "On-hand inventory";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">On-hand inventory</h1>
+        <p class="text-muted small mb-0">Current on-hand, reserved, and available quantities by product and warehouse.</p>
+    </div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Product</th><th>Warehouse</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Available</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.Product</td>
+            <td>@item.Warehouse</td>
+            <td class="text-end">@item.OnHandQuantity.ToString("N2")</td>
+            <td class="text-end">@item.ReservedQuantity.ToString("N2")</td>
+            <td class="text-end fw-semibold">@item.AvailableQuantity.ToString("N2")</td>
+        </tr>
+    }
+    </tbody>
+</table>

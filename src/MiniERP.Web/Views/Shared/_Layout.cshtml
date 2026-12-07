@@ -28,6 +28,13 @@
     var canProductReceipts = isAuthenticated && await CanAsync(Permissions.ProductReceiptsRead);
     var canVendorInvoices = isAuthenticated && await CanAsync(Permissions.VendorInvoicesRead);
     var hasProcurement = canPurchaseOrders || canProductReceipts || canVendorInvoices;
+
+    var canOnHand = isAuthenticated && await CanAsync(Permissions.InventoryOnHandView);
+    var canInvTx = isAuthenticated && await CanAsync(Permissions.InventoryTransactionsView);
+    var canAdjust = isAuthenticated && await CanAsync(Permissions.InventoryAdjustmentsManage);
+    var canTransfer = isAuthenticated && await CanAsync(Permissions.InventoryTransfersManage);
+    var canReserve = isAuthenticated && await CanAsync(Permissions.InventoryReservationsManage);
+    var hasInventory = canOnHand || canInvTx || canAdjust || canTransfer || canReserve;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -76,6 +83,20 @@
                                 <ul class="dropdown-menu">
                                     @if (canPurchaseOrders) { <li><a class="dropdown-item" asp-controller="PurchaseOrders" asp-action="Index">Purchase orders</a></li> }
                                     @if (canProductReceipts) { <li><a class="dropdown-item" asp-controller="ProductReceipts" asp-action="Index">Product receipts</a></li> }
+                                    @if (canVendorInvoices) { <li><a class="dropdown-item" asp-controller="VendorInvoices" asp-action="Index">Vendor invoices</a></li> }
+                                </ul>
+                            </li>
+                        }
+                        @if (hasInventory)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Inventory</a>
+                                <ul class="dropdown-menu">
+                                    @if (canOnHand) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="OnHand">On-hand</a></li> }
+                                    @if (canInvTx) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Transactions">Transactions</a></li> }
+                                    @if (canAdjust) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Adjust">Adjustment</a></li> }
+                                    @if (canTransfer) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Transfer">Transfer</a></li> }
+                                    @if (canReserve) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Reservations">Reservations</a></li> }
                                 </ul>
                             </li>
                         }
@@ -132,6 +153,7 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
 
 
 

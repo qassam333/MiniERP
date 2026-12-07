@@ -1,0 +1,22 @@
+﻿@model MiniERP.Web.ViewModels.InventoryTransactionListViewModel
+@{
+    ViewData["Title"] = "Inventory transactions";
+}
+<h1 class="h4 mb-3">Inventory transactions</h1>
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Date (UTC)</th><th>Type</th><th>Product</th><th>Warehouse</th><th class="text-end">Qty</th><th>Reference</th><th>Notes</th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.TransactionDate.ToString("yyyy-MM-dd HH:mm")</td>
+            <td>@item.Type</td>
+            <td>@item.Product</td>
+            <td>@item.Warehouse</td>
+            <td class="text-end">@item.Quantity.ToString("N2")</td>
+            <td>@item.ReferenceType @item.ReferenceNumber</td>
+            <td>@item.Notes</td>
+        </tr>
+    }
+    </tbody>
+</table>
