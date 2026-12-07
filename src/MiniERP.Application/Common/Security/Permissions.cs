@@ -42,6 +42,11 @@ public static class Permissions
     public const string WarehousesManage = "inventory.warehouses.manage";
     public const string LocationsManage = "inventory.locations.manage";
 
+    // Procurement
+    public const string PurchaseOrdersRead = "procurement.purchaseorders.read";
+    public const string PurchaseOrdersManage = "procurement.purchaseorders.manage";
+    public const string PurchaseOrdersApprove = "procurement.purchaseorders.approve";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -58,7 +63,11 @@ public static class Permissions
         new PermissionDescriptor(CustomersManage, "Manage customers"),
         new PermissionDescriptor(VendorsManage, "Manage vendors"),
         new PermissionDescriptor(WarehousesManage, "Manage warehouses"),
-        new PermissionDescriptor(LocationsManage, "Manage warehouse locations")
+        new PermissionDescriptor(LocationsManage, "Manage warehouse locations"),
+
+        new PermissionDescriptor(PurchaseOrdersRead, "View purchase orders"),
+        new PermissionDescriptor(PurchaseOrdersManage, "Create and edit purchase orders"),
+        new PermissionDescriptor(PurchaseOrdersApprove, "Approve/confirm purchase orders")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;

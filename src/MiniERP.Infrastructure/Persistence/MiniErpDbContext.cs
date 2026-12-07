@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MiniERP.Domain.Entities.Core;
 using MiniERP.Domain.Entities.Inventory;
+using MiniERP.Domain.Entities.Procurement;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Identity;
 
@@ -29,6 +30,10 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     // Inventory
     public DbSet<Warehouse> Warehouses => Set<Warehouse>();
     public DbSet<Location> Locations => Set<Location>();
+
+    // Procurement
+    public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
+    public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
