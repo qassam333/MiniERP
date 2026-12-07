@@ -1,0 +1,50 @@
+namespace MiniERP.Application.Common.Security;
+
+/// <summary>
+/// Well-known role names seeded by the application.
+/// </summary>
+public static class AppRoles
+{
+    public const string Administrator = "Administrator";
+    public const string PurchasingManager = "PurchasingManager";
+    public const string Warehouse = "Warehouse";
+    public const string Sales = "Sales";
+    public const string Finance = "Finance";
+
+    public static readonly IReadOnlyList<string> All = new[]
+    {
+        Administrator, PurchasingManager, Warehouse, Sales, Finance
+    };
+}
+
+/// <summary>
+/// Permission claim values used by authorization policies. Roles receive these claims
+/// through the role management UI; the Administrator role implicitly holds every permission.
+/// </summary>
+public static class Permissions
+{
+    public const string ClaimType = "permission";
+
+    public const string UsersManage = "system.users.manage";
+    public const string RolesManage = "system.roles.manage";
+    public const string CompaniesManage = "system.companies.manage";
+    public const string NumberSequencesManage = "system.numbersequences.manage";
+    public const string CurrenciesManage = "system.currencies.manage";
+    public const string SettingsManage = "system.settings.manage";
+    public const string AuditLogsView = "system.auditlogs.view";
+
+    public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
+    {
+        new PermissionDescriptor(UsersManage, "Manage users"),
+        new PermissionDescriptor(RolesManage, "Manage roles and permissions"),
+        new PermissionDescriptor(CompaniesManage, "Manage companies"),
+        new PermissionDescriptor(NumberSequencesManage, "Manage number sequences"),
+        new PermissionDescriptor(CurrenciesManage, "Manage currencies"),
+        new PermissionDescriptor(SettingsManage, "Manage application settings"),
+        new PermissionDescriptor(AuditLogsView, "View audit log")
+    };
+
+    public static string GetPolicyName(string permission) => "Permission:" + permission;
+}
+
+public sealed record PermissionDescriptor(string Value, string DisplayName);

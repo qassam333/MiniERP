@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using MiniERP.Application.Common.Interfaces;
+using MiniERP.Application.Common.Security;
 using MiniERP.Infrastructure.Identity;
 using MiniERP.Infrastructure.Services;
 
@@ -25,6 +26,16 @@ public static class WebApplicationExtensions
         services.AddAuthorization(options =>
         {
             options.AddPolicy("RequireAuthenticatedUser", policy => policy.RequireAuthenticatedUser());
+
+            // Every permission gets a policy. The Administrator role implicitly holds all
+            // permissions; other roles receive them through role claims assigned in the UI.
+            foreach (var permission in Permissions.All)
+            {
+                options.AddPolicy(Permissions.GetPolicyName(permission.Value), policy =>
+                    policy.RequireAssertion(context =>
+                        context.User.IsInRole(AppRoles.Administrator) ||
+                        context.User.HasClaim(Permissions.ClaimType, permission.Value)));
+            }
         });
 
         services.AddScoped<ICurrentUserContext, CurrentUserContext>();

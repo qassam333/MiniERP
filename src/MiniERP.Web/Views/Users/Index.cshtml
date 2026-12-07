@@ -1,0 +1,44 @@
+@model MiniERP.Web.ViewModels.UserListViewModel
+@{
+    ViewData["Title"] = "Users";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Users</h1>
+        <p class="text-muted small mb-0">Application users, role membership, and company access.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">New user</a>
+</div>
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Email</th>
+            <th>Display name</th>
+            <th>Roles</th>
+            <th>Companies</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var u in Model.Users)
+    {
+        <tr>
+            <td class="fw-semibold">@u.Email</td>
+            <td>@u.DisplayName</td>
+            <td>
+                @foreach (var r in u.Roles) { <span class="badge text-bg-secondary me-1">@r</span> }
+            </td>
+            <td>
+                @foreach (var c in u.Companies) { <span class="badge text-bg-light border me-1">@c</span> }
+            </td>
+            <td>
+                @if (u.IsActive) { <span class="badge text-bg-success">Active</span> }
+                else { <span class="badge text-bg-secondary">Inactive</span> }
+            </td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@u.Id">Edit</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
