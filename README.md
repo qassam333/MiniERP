@@ -4,14 +4,14 @@ AX 2012-inspired enterprise resource planning portfolio project built with C#, A
 
 ## Status
 
-Skeleton / Phase 0 complete. The solution structure, baseline layers, dashboard shell, and initial tests are in place. Business modules will be implemented incrementally following `docs/MASTER_PLAN.md`.
+Milestone 1 (Foundation) complete. The solution has a working authenticated, multi-company foundation: EF Core SQL Server persistence with migrations, ASP.NET Core Identity, server-side company context, audit logging, number sequences, and system administration screens (companies, users, roles/permissions, currencies, settings, audit log). Business modules will be implemented incrementally following `docs/MASTER_PLAN.md` and `docs/planningdocs/MILESTONES.md`.
 
 ## Tech stack
 
 - .NET 10 (target framework) / .NET SDK 11 (local SDK)
 - ASP.NET Core MVC (Razor Views)
-- Entity Framework Core (planned, SQL Server)
-- ASP.NET Core Identity (planned)
+- Entity Framework Core + SQL Server (migrations)
+- ASP.NET Core Identity
 - xUnit + WebApplicationFactory
 
 ## Solution structure
@@ -70,9 +70,24 @@ dotnet run --project src/MiniERP.Web/MiniERP.Web.csproj
 
 Then open the URL shown in the console (default ASP.NET Core local URL).
 
+The database is created and migrated automatically on startup in development. The development seed creates the `USMF` company, core roles, currencies, settings, number sequences, and an administrator account:
+
+- Email: `admin@minierp.local`
+- Password: `Admin123!`
+
+### Migrations
+
+The repository pins `dotnet-ef` as a local tool (`dotnet-tools.json`):
+
+```powershell
+dotnet tool restore
+dotnet tool run dotnet-ef migrations add <Name> --project src/MiniERP.Infrastructure --startup-project src/MiniERP.Web --output-dir Persistence/Migrations
+```
+
 ## Documentation
 
 - [Master plan](docs/MASTER_PLAN.md)
+- [Delivery milestones](docs/planningdocs/MILESTONES.md)
 - [AX 2012 mapping (placeholder)](docs/ax-mapping/AX-2012-MAPPING.md)
 
 ## Scope note

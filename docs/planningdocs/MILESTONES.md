@@ -15,29 +15,32 @@ This file breaks the master plan into deliverable milestones for implementation 
 - Initial unit/integration/architecture tests.
 - Build/test infrastructure.
 
-## M1 — Foundation — In progress
+## M1 — Foundation — Done
 
 Deliverable: a working authenticated multi-company foundation.
 
-### Completed
+### Delivered
 
 - SQL Server EF Core context and configuration.
-- ASP.NET Core Identity with seeded roles/admin user.
-- Company, user-company, number sequence, and audit log domain entities.
+- ASP.NET Core Identity with seeded roles and administrator user.
+- Company, user-company, number sequence, audit log, currency, and application setting entities.
+- EF Core migrations and migrate-on-startup bootstrap (no `EnsureCreated` outside tests).
 - Company selection UI with server-side membership validation.
-- Authentication UI and secured dashboard.
-- Initial EF Core migration and migrate-on-startup bootstrap.
+- Global company selector in the navigation bar.
+- Authentication UI, secured dashboard, and access-denied handling.
 - Audit logging save-changes interceptor.
 - Admin screens for companies, number sequences, and audit logs.
-- Local `dotnet-ef` tool manifest.
+- User administration with role membership, company assignment, activation, and password reset.
+- Role and permission administration backed by permission claims.
+- Currency and application setting administration.
+- Permission-based authorization policies applied to system controllers.
+- Foundation integration tests for administrator access, permission denial, and company isolation.
+- Domain tests for companies, number sequences, currencies, and settings.
 
-### Remaining
+### Deferred to later milestones
 
-- User/role/company assignment administration.
-- Application settings and currency configuration.
-- Authorization policy constants and coverage.
-- Foundation integration tests for company isolation and admin access.
-- Final M1 verification and documentation.
+- SQL Server-specific concurrency and constraint integration tests (require a live SQL Server).
+- Broader permission coverage for business modules as they are introduced.
 
 ## M2 — Master Data — Planned
 
@@ -75,8 +78,12 @@ Critical scenario tests, security hardening, Docker, CI, docs, screenshots, demo
 
 Examples used in this repository:
 
-- `feat(system): add initial EF Core migration and migrate-on-startup bootstrap`
-- `feat(system): add audit logging save-changes interceptor`
-- `feat(system): add admin screens for companies, number sequences, and audit logs`
+- `feat(core): add currency and application setting entities with EF configuration`
+- `feat(system): add permission policies and user administration screens`
+- `feat(system): add role and permission administration screens`
+- `feat(system): add currency and settings admin screens and enforce permission policies`
+- `feat(web): add global company selector and permission-aware navigation`
+- `feat(data): add migration for currencies and application settings`
+- `test(foundation): cover administrator access, permission denial, and company isolation`
 
 Each major edit is committed separately so any phase can be reviewed or rolled back cleanly.
