@@ -1,0 +1,43 @@
+@model MiniERP.Web.ViewModels.CurrencyListViewModel
+@{
+    ViewData["Title"] = "Currencies";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Currencies</h1>
+        <p class="text-muted small mb-0">ISO currency codes available to companies and transactions.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">New currency</a>
+</div>
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Symbol</th>
+            <th>Decimals</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var currency in Model.Currencies)
+    {
+        <tr>
+            <td class="fw-semibold">
+                @currency.Code
+                @if (currency.IsBaseCurrency) { <span class="badge text-bg-primary ms-1">Base</span> }
+            </td>
+            <td>@currency.Name</td>
+            <td>@currency.Symbol</td>
+            <td>@currency.DecimalPlaces</td>
+            <td>
+                @if (currency.IsActive) { <span class="badge text-bg-success">Active</span> }
+                else { <span class="badge text-bg-secondary">Inactive</span> }
+            </td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@currency.RecId">Edit</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

@@ -1,13 +1,14 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MiniERP.Application.Common.Security;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Persistence;
 using MiniERP.Web.ViewModels;
 
 namespace MiniERP.Web.Controllers;
 
-[Authorize(Roles = "Administrator")]
+[Authorize(Policy = "Permission:" + Permissions.CompaniesManage)]
 public sealed class CompaniesController : Controller
 {
     private readonly MiniErpDbContext _db;

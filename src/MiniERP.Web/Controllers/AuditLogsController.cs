@@ -1,12 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using MiniERP.Application.Common.Security;
 using MiniERP.Infrastructure.Persistence;
 using MiniERP.Web.ViewModels;
 
 namespace MiniERP.Web.Controllers;
 
-[Authorize(Roles = "Administrator")]
+[Authorize(Policy = "Permission:" + Permissions.AuditLogsView)]
 public sealed class AuditLogsController : Controller
 {
     private readonly MiniErpDbContext _db;

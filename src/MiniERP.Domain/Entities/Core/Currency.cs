@@ -22,8 +22,7 @@ public sealed class Currency : AuditableEntity, IAggregateRoot
     }
 
     public void Update(string code, string name, string symbol, int decimalPlaces, bool isActive, bool isBaseCurrency)
-    {
-        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Currency code is required.", nameof(code));
+    {        if (string.IsNullOrWhiteSpace(code)) throw new ArgumentException("Currency code is required.", nameof(code));
         if (string.IsNullOrWhiteSpace(name)) throw new ArgumentException("Currency name is required.", nameof(name));
         if (decimalPlaces is < 0 or > 8) throw new ArgumentOutOfRangeException(nameof(decimalPlaces), "Decimal places must be between 0 and 8.");
 
@@ -34,4 +33,6 @@ public sealed class Currency : AuditableEntity, IAggregateRoot
         IsActive = isActive;
         IsBaseCurrency = isBaseCurrency;
     }
+
+    public void SetBaseCurrency(bool isBaseCurrency) => IsBaseCurrency = isBaseCurrency;
 }

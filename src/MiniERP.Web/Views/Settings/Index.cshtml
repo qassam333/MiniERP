@@ -1,0 +1,36 @@
+@model MiniERP.Web.ViewModels.SettingListViewModel
+@{
+    ViewData["Title"] = "Application settings";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Application settings</h1>
+        <p class="text-muted small mb-0">Global key/value configuration. Sensitive values are masked.</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">New setting</a>
+</div>
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Key</th>
+            <th>Value</th>
+            <th>Description</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var setting in Model.Settings)
+    {
+        <tr>
+            <td class="fw-semibold">@setting.Key</td>
+            <td>
+                @setting.Value
+                @if (setting.IsSensitive) { <span class="badge text-bg-warning ms-1">Sensitive</span> }
+            </td>
+            <td class="text-muted">@setting.Description</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-key="@setting.Key">Edit</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
