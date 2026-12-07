@@ -1,0 +1,41 @@
+﻿@model MiniERP.Web.ViewModels.VendorInvoiceCreateViewModel
+@{
+    ViewData["Title"] = $"Invoice {Model.PurchaseOrderNumber}";
+}
+<h1 class="h4 mb-3">Post vendor invoice</h1>
+<div class="text-muted small mb-3">Purchase order: <strong>@Model.PurchaseOrderNumber</strong> · Vendor: @Model.VendorName · Currency: @Model.CurrencyCode</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<form method="post" asp-action="Create">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <input type="hidden" asp-for="PurchaseOrderId" />
+    <div class="row">
+        <div class="col-md-3 mb-3"><label asp-for="VendorInvoiceNumber" class="form-label"></label><input asp-for="VendorInvoiceNumber" class="form-control" /><span asp-validation-for="VendorInvoiceNumber" class="text-danger small"></span></div>
+        <div class="col-md-3 mb-3"><label asp-for="InvoiceDate" class="form-label"></label><input asp-for="InvoiceDate" class="form-control" /></div>
+        <div class="col-md-3 mb-3"><label asp-for="DueDate" class="form-label"></label><input asp-for="DueDate" class="form-control" /></div>
+        <div class="col-md-3 mb-3"><label asp-for="Notes" class="form-label"></label><input asp-for="Notes" class="form-control" /></div>
+    </div>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Product</th><th class="text-end">Ordered</th><th class="text-end">Received</th><th class="text-end">Invoiced</th><th class="text-end">Remaining to invoice</th><th class="text-end">Unit price</th><th style="width:160px">Invoice now</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Lines.Count; i++)
+        {
+            <tr>
+                <td>
+                    @Model.Lines[i].ProductLabel
+                    <input type="hidden" name="Lines[@i].PurchaseOrderLineId" value="@Model.Lines[i].PurchaseOrderLineId" />
+                    <input type="hidden" name="Lines[@i].ProductId" value="@Model.Lines[i].ProductId" />
+                </td>
+                <td class="text-end">@Model.Lines[i].OrderedQuantity.ToString("N2")</td>
+                <td class="text-end">@Model.Lines[i].ReceivedQuantity.ToString("N2")</td>
+                <td class="text-end">@Model.Lines[i].InvoicedQuantity.ToString("N2")</td>
+                <td class="text-end">@Model.Lines[i].RemainingToInvoiceQuantity.ToString("N2")</td>
+                <td class="text-end">@Model.Lines[i].UnitPrice.ToString("N2")</td>
+                <td><input name="Lines[@i].InvoiceNow" class="form-control form-control-sm" value="@Model.Lines[i].InvoiceNow" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <button type="submit" class="btn btn-primary">Post invoice</button>
+    <a asp-controller="PurchaseOrders" asp-action="Details" asp-route-id="@Model.PurchaseOrderId" class="btn btn-outline-secondary">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

@@ -26,7 +26,8 @@
 
     var canPurchaseOrders = isAuthenticated && await CanAsync(Permissions.PurchaseOrdersRead);
     var canProductReceipts = isAuthenticated && await CanAsync(Permissions.ProductReceiptsRead);
-    var hasProcurement = canPurchaseOrders || canProductReceipts;
+    var canVendorInvoices = isAuthenticated && await CanAsync(Permissions.VendorInvoicesRead);
+    var hasProcurement = canPurchaseOrders || canProductReceipts || canVendorInvoices;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -131,5 +132,6 @@
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>
+
 
 

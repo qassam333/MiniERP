@@ -71,6 +71,7 @@ public sealed class PurchaseOrdersController : Controller
         ViewBag.CanManage = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.PurchaseOrdersManage))).Succeeded;
         ViewBag.CanApprove = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.PurchaseOrdersApprove))).Succeeded;
         ViewBag.CanReceive = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.ProductReceiptsManage))).Succeeded;
+        ViewBag.CanInvoice = (await _authorization.AuthorizeAsync(User, Permissions.GetPolicyName(Permissions.VendorInvoicesManage))).Succeeded;
         return View(order);
     }
 
@@ -251,4 +252,5 @@ public sealed class PurchaseOrdersController : Controller
             .ToListAsync();
     }
 }
+
 

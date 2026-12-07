@@ -67,7 +67,7 @@ public static class MiniErpWebSeeder
         }
 
         var existingSeq = await db.NumberSequences.Where(x => x.CompanyId == company.RecId).Select(x => x.SequenceCode).ToListAsync();
-        var required = new[] { ("PO", "PO-"), ("GRN", "GRN-"), ("SO", "SO-"), ("JV", "JV-") };
+        var required = new[] { ("PO", "PO-"), ("GRN", "GRN-"), ("VI", "VI-"), ("SO", "SO-"), ("JV", "JV-") };
         foreach (var (code, prefix) in required)
         {
             if (!existingSeq.Contains(code, StringComparer.OrdinalIgnoreCase))
@@ -115,3 +115,4 @@ public static class MiniErpWebSeeder
         await db.SaveChangesAsync();
     }
 }
+
