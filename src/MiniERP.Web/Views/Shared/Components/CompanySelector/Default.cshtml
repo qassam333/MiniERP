@@ -1,0 +1,21 @@
+@model MiniERP.Web.ViewModels.CompanySelectorViewModel
+@if (Model.Companies.Count > 0)
+{
+    <form asp-controller="Company" asp-action="Select" method="post" class="d-flex align-items-center gap-2 me-3">
+        <span class="navbar-text small text-uppercase text-white-50">Company</span>
+        <select name="SelectedCompanyId" class="form-select form-select-sm" style="min-width: 14rem"
+                onchange="this.form.submit()" aria-label="Active company">
+            @foreach (var company in Model.Companies)
+            {
+                <option value="@company.CompanyId" selected="@(company.CompanyId == Model.ActiveCompanyId)">
+                    @company.DataAreaId - @company.Name
+                </option>
+            }
+        </select>
+        <noscript><button type="submit" class="btn btn-sm btn-outline-light">Switch</button></noscript>
+    </form>
+}
+else
+{
+    <span class="navbar-text small text-warning me-3">No company assigned</span>
+}

@@ -1,5 +1,8 @@
-﻿using Microsoft.AspNetCore.Identity;
+﻿using System.Security.Claims;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
+using MiniERP.Application.Common.Security;
+using MiniERP.Domain.Entities.Core;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Identity;
 using MiniERP.Infrastructure.Persistence;
@@ -17,11 +20,15 @@ public static class MiniErpWebSeeder
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
         var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
 
-        foreach (var roleName in new[] { "Administrator", "PurchasingManager", "Warehouse", "Sales", "Finance" })
+        foreach (var roleName in AppRoles.All)
         {
             if (!await roleManager.RoleExistsAsync(roleName))
                 await roleManager.CreateAsync(new IdentityRole(roleName));
         }
+
+        await SeedAdministratorPermissionsAsync(roleManager);
+        await SeedCurrenciesAsync(db);
+        await SeedSettingsAsync(db);
 
         var company = await db.Companies.FirstOrDefaultAsync(c => c.DataAreaId == "USMF");
         if (company is null)
@@ -49,8 +56,8 @@ public static class MiniErpWebSeeder
                 throw new InvalidOperationException("Failed to seed admin user: " + string.Join("; ", create.Errors.Select(e => e.Description)));
         }
 
-        if (!await userManager.IsInRoleAsync(admin, "Administrator"))
-            await userManager.AddToRoleAsync(admin, "Administrator");
+        if (!await userManager.IsInRoleAsync(admin, AppRoles.Administrator))
+            await userManager.AddToRoleAsync(admin, AppRoles.Administrator);
 
         var assigned = await db.UserCompanies.AnyAsync(x => x.UserId == admin.Id && x.CompanyId == company.RecId);
         if (!assigned)
@@ -67,5 +74,43 @@ public static class MiniErpWebSeeder
                 new NumberSequence(company.RecId, company.DataAreaId, "JV", "JV-", 1, 6));
             await db.SaveChangesAsync();
         }
+    }
+
+    private static async Task SeedAdministratorPermissionsAsync(RoleManager<IdentityRole> roleManager)
+    {
+        var administrator = await roleManager.FindByNameAsync(AppRoles.Administrator);
+        if (administrator is null) return;
+
+        var existing = (await roleManager.GetClaimsAsync(administrator))
+            .Where(c => c.Type == Permissions.ClaimType)
+            .Select(c => c.Value)
+            .ToHashSet(StringComparer.Ordinal);
+
+        foreach (var permission in Permissions.All)
+        {
+            if (!existing.Contains(permission.Value))
+                await roleManager.AddClaimAsync(administrator, new Claim(Permissions.ClaimType, permission.Value));
+        }
+    }
+
+    private static async Task SeedCurrenciesAsync(MiniErpDbContext db)
+    {
+        if (await db.Currencies.AnyAsync()) return;
+
+        db.Currencies.AddRange(
+            new Currency("KWD", "Kuwaiti Dinar", "KD", 3, isBaseCurrency: true),
+            new Currency("USD", "US Dollar", "$", 2),
+            new Currency("EUR", "Euro", "€", 2));
+        await db.SaveChangesAsync();
+    }
+
+    private static async Task SeedSettingsAsync(MiniErpDbContext db)
+    {
+        if (await db.ApplicationSettings.AnyAsync()) return;
+
+        db.ApplicationSettings.AddRange(
+            new ApplicationSetting("System.SupportEmail", "support@minierp.local", "Contact address shown to users."),
+            new ApplicationSetting("System.DateFormat", "yyyy-MM-dd", "Default display date format."));
+        await db.SaveChangesAsync();
     }
 }
