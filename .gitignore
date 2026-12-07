@@ -5,6 +5,7 @@
 
 #docs
 docs/planningdocs/*
+!docs/planningdocs/MILESTONES.md
 
 # dotenv files
 .env
