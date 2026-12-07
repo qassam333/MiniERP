@@ -639,3 +639,40 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 - `dotnet test tests/MiniERP.UnitTests/MiniERP.UnitTests.csproj --filter ProductReceiptTests` - passed (2/2).
 - `dotnet test tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj --filter ProductReceiptTests` - passed (2/2).
 - `dotnet test MiniERP.slnx` - passed: 16 unit, 11 integration, 2 architecture (29 total).
+
+### H. Vendor invoice matching (implemented)
+
+#### Domain (`c76a8c7`)
+- Added `VendorInvoiceStatus` (Draft/Posted/Cancelled) and `PurchaseOrderStatus.Invoiced`.
+- `PurchaseOrderLine` gained `InvoicedQuantity`, `ApplyInvoice(quantity)` (cannot invoice more than received), and `RemainingToInvoiceQuantity`.
+- `PurchaseOrder.ApplyInvoice(lineId, quantity)` allows invoicing only when PO is PartiallyReceived/Received/Invoiced; applies line invoice; marks PO `Invoiced` when all lines fully received and fully invoiced.
+- `PurchaseOrder.Cancel()` blocks cancellation for invoiced orders.
+- Added `VendorInvoice` + `VendorInvoiceLine` entities. `VendorInvoice.AddLine` validates draft/duplicate line and recalculates total; `Post()` marks invoice posted.
+
+#### EF / migration (`c76a8c7`)
+- Added `InvoicedQuantity` mapping on PO lines.
+- Added `VendorInvoiceConfiguration` / `VendorInvoiceLineConfiguration` (Procurement schema, unique internal invoice number per company, unique PO line per vendor invoice, restrict FKs).
+- Added DbSets for vendor invoices/lines.
+- Migration `20261207230257_ProcurementVendorInvoices`.
+
+#### Permissions / seeding
+- Added `procurement.vendorinvoices.read/manage` permissions.
+- Seeder ensures `VI` number sequence exists.
+
+#### Web UI (`09878a6`)
+- `VendorInvoiceViewModels`, `VendorInvoicesController` (company-scoped list/details/create-post). Posting validates company/PO status, vendor invoice number, quantities <= received-uninvoiced, allocates `VI` number, applies PO line invoice matching, posts invoice atomically.
+- Views: `VendorInvoices/Index|Create|Details.cshtml`.
+- PO details shows invoiced/remaining-to-invoice columns and "Create vendor invoice" action when eligible; nav includes Vendor invoices.
+
+#### Tests (`09878a6`, `27f348e`)
+- `VendorInvoiceMatchingTests`: full/partial invoice matching updates status/quantities; rejects over-invoicing.
+- `VendorInvoiceTests` integration: posts vendor invoice via form, asserts PO becomes Invoiced and invoice posted/matched; cross-company invoice details returns NotFound.
+
+#### Verification evidence (invoice slice)
+- `dotnet build src/MiniERP.Web/MiniERP.Web.csproj` - passed (0 errors).
+- Targeted unit/integration tests passed (2 + 2).
+- `dotnet test MiniERP.slnx` - passed: 18 unit, 13 integration, 2 architecture (33 total).
+
+## M3 status summary
+- Delivered for phase 3: PO CRUD + approval/status actions, product receipts/GRN with partial receiving, vendor invoice matching (3-way quantity control: ordered/received/invoiced), company scoping, permissions, tests.
+- Not implemented (deferred): purchase requisitions, vendor payment records, configurable over-receipt exceptions, tax/discount/pricing rules, workflow-engine-driven approvals.

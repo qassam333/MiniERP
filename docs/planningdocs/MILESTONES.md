@@ -56,23 +56,24 @@ Products, categories, customers, vendors, units, currencies, warehouses, locatio
 - Domain tests for master-data normalization/validation.
 - Integration tests for CRUD flow and cross-company isolation.
 
-## M3 �?" Procurement �?" In progress
+## M3 �?" Procurement �?" Done (core)
 
-Requisitions, purchase orders/lines, approvals, product receipts, partial receiving, vendor invoice matching.
+Purchase orders/lines, approvals, product receipts, partial receiving, vendor invoice matching.
 
-### Delivered (so far)
+### Delivered
 
-- Purchase order domain model (`PurchaseOrder`, `PurchaseOrderLine`, `PurchaseOrderStatus`) with draft-only edit rule, line totals, and status transitions (Submit/Approve/Reject/Confirm/Cancel).
-- EF Core configurations, DbContext DbSets, and migration `20261207214047_ProcurementPurchaseOrders`.
-- Procurement permissions (`procurement.purchaseorders.read/manage/approve`) wired into permission catalog.
-- Company-scoped purchase order UI: list, create/edit draft, details, and workflow action buttons.
-- PO number allocation via `INumberSequenceService.NextAsync("PO")`.
-- Unit tests for PO status/total rules and integration tests for PO creation + company isolation.
+- Purchase order domain model (`PurchaseOrder`, `PurchaseOrderLine`, `PurchaseOrderStatus`) with draft-only edit rule, line totals, and status transitions (Submit/Approve/Reject/Confirm/Cancel/Receive/Invoice).
+- EF Core configurations, DbContext DbSets, and migrations (`20261207214047_ProcurementPurchaseOrders`, `20261207224600_ProcurementProductReceipts`, `20261207230257_ProcurementVendorInvoices`).
+- Procurement permissions (PO read/manage/approve, product receipt read/manage, vendor invoice read/manage) wired into permission catalog.
+- Company-scoped purchase order UI: list, create/edit draft, details, workflow actions.
+- Product receipts (GRN): partial/full receiving against confirmed POs, received-qty tracking, PO status moves to PartiallyReceived/Received.
+- Vendor invoices: posting/matching against received quantities, invoiced-qty tracking, PO status moves to Invoiced when fully matched.
+- Number-sequence allocation via `INumberSequenceService` (`PO`, `GRN`, `VI`).
+- Unit/integration tests for PO rules, GRN posting/company isolation, and vendor invoice matching/company isolation.
 
-### Remaining
+### Deferred
 
-- Requisitions, product receipts (GRN), partial receiving, vendor invoice matching.
-- Approval/workflow integration and richer posting/ledger hooks (later milestones).
+- Requisitions, vendor payment records, tax/discount/pricing rules, workflow-engine-driven approvals.
 
 ## M4 �?" Inventory �?" Planned
 
@@ -111,3 +112,4 @@ Examples used in this repository:
 - `test(foundation): cover administrator access, permission denial, and company isolation`
 
 Each major edit is committed separately so any phase can be reviewed or rolled back cleanly.
+
