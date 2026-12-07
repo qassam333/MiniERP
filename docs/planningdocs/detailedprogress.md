@@ -464,3 +464,140 @@ M2 remaining hardening (next): dedicated integration tests for master-data CRUD 
 
 Reason: Proves M2 screens work end-to-end and company isolation is enforced server-side (not just by hiding UI).
 
+
+## Milestone 3 - Procurement (in progress)
+
+### Goal / scope delivered in this slice
+- Added the first Procurement vertical slice: company-scoped Purchase Orders with lines, draft editing, and status workflow actions (Submit/Approve/Reject/Confirm/Cancel).
+- This covers the PO/lines core from M3; requisitions, product receipts/GRN, partial receiving, and vendor invoice matching remain.
+
+### A. Domain model (`feat(procurement): add purchase order domain model and EF mappings` / `263b62a`)
+
+#### `src/MiniERP.Domain/Enums/PurchaseOrderStatus.cs` (line by line)
+- `namespace MiniERP.Domain.Enums;` - Domain enums namespace.
+- Declares `public enum PurchaseOrderStatus`.
+- `Draft = 0` - editable initial state.
+- `Submitted = 1` - submitted for approval; no longer editable.
+- `Approved = 2` - approved, ready for confirmation.
+- `Rejected = 3` - rejected by approver.
+- `Confirmed = 4` - confirmed PO (terminal for cancellation in current rules).
+- `Cancelled = 5` - cancelled.
+
+#### `src/MiniERP.Domain/Entities/Procurement/PurchaseOrder.cs` (line by line)
+- Usings import base/entity + enum types.
+- `PurchaseOrder : CompanyEntity, IAggregateRoot` - company-scoped aggregate root.
+- `_lines` private list holds order lines; `Lines` exposes read-only collection.
+- Header properties: `OrderNumber`, `VendorId`, `OrderDate`, `RequestedDeliveryDate`, `CurrencyCode`, `Status` (default Draft), `Notes`, `TotalAmount`.
+- Private ctor for EF.
+- Public ctor validates company/data area/order number/vendor/currency, normalizes `DataAreaId`/`OrderNumber`/`CurrencyCode`, sets `OrderDate.Date`, sets `Status = Draft`.
+- `UpdateHeader(...)` enforces draft-only (`EnsureDraft()`), validates vendor/currency, normalizes values, trims notes (null when blank).
+- `ReplaceLines(...)` enforces draft-only, clears existing lines, recreates lines with 1-based `LineNumber`, then calls `RecalculateTotal()`.
+- `Submit()` enforces draft, rejects empty orders, sets status Submitted.
+- `Approve()` allows only Submitted -> Approved.
+- `Reject()` allows only Submitted -> Rejected.
+- `Confirm()` allows only Approved -> Confirmed.
+- `Cancel()` blocks Confirmed/already Cancelled; allows cancel from other states.
+- `RecalculateTotal()` sums `LineAmount`.
+- `EnsureDraft()` throws if not Draft (protects header/line edits).
+
+#### `src/MiniERP.Domain/Entities/Procurement/PurchaseOrderLine.cs` (line by line)
+- `PurchaseOrderLine : CompanyEntity` - company-scoped line entity.
+- Properties: `PurchaseOrderId`, `LineNumber`, `ProductId`, `Quantity`, `UnitPrice`, `LineAmount`.
+- Private ctor for EF.
+- Public ctor validates IDs/line number/quantity/price, normalizes `DataAreaId`, computes `LineAmount = Quantity * UnitPrice`.
+
+### B. EF mappings + DbContext (`263b62a`)
+
+#### `src/MiniERP.Infrastructure/Persistence/Configurations/Procurement/PurchaseOrderConfiguration.cs`
+- Maps to `Procurement.PurchaseOrders`.
+- Key `RecId` identity; required/max lengths for `DataAreaId`, `OrderNumber`, `CurrencyCode`, `Notes`, audit fields; rowversion token.
+- Decimal precision `19,4` for `TotalAmount`.
+- Unique index `(CompanyId, OrderNumber)`; query indexes on `(CompanyId, VendorId, OrderDate)` and `(CompanyId, Status)`.
+- FK to Company and Vendor (`Restrict` delete).
+- One-to-many `Lines` with cascade delete; navigation uses field access mode.
+
+#### `src/MiniERP.Infrastructure/Persistence/Configurations/Procurement/PurchaseOrderLineConfiguration.cs`
+- Maps to `Procurement.PurchaseOrderLines`.
+- Precision `19,4` for quantity/price/amount; rowversion/audit/DataAreaId config.
+- Unique index `(PurchaseOrderId, LineNumber)`; index `(CompanyId, ProductId)`.
+- FK to Company and Product (`Restrict`).
+
+#### `src/MiniERP.Infrastructure/Persistence/MiniErpDbContext.cs`
+- Added `using MiniERP.Domain.Entities.Procurement;`.
+- Added `DbSet<PurchaseOrder> PurchaseOrders` and `DbSet<PurchaseOrderLine> PurchaseOrderLines`.
+
+#### `src/MiniERP.Application/Common/Security/Permissions.cs`
+- Added procurement permissions:
+  - `procurement.purchaseorders.read` ("View purchase orders")
+  - `procurement.purchaseorders.manage` ("Manage purchase orders")
+  - `procurement.purchaseorders.approve` ("Approve purchase orders")
+- Registered all three in `Permissions.All` for role-admin/policy registration.
+
+### C. Migration (`feat(data): add procurement purchase order migration` / `49ea55a`)
+- Added migration `20261207214047_ProcurementPurchaseOrders` (+ designer + snapshot update).
+- Creates `Procurement.PurchaseOrders` and `Procurement.PurchaseOrderLines` tables, indexes, FKs, rowversion/concurrency tokens.
+
+### D. Web UI / workflow (`feat(procurement): add purchase order UI and workflow actions` / `7e91f4f`)
+
+#### `src/MiniERP.Web/ViewModels/PurchaseOrderViewModels.cs`
+- `PurchaseOrderListViewModel` / `PurchaseOrderRowViewModel` for index display (order/vendor/date/status/currency/total).
+- `PurchaseOrderLineEditModel` with product/qty/unit price input fields and validation attributes.
+- `PurchaseOrderEditViewModel` with header fields, line collection, status/display helpers (`IsNew`, `CanEdit`), and option lists for vendor/product selects.
+- `ProductOption` record carries product label + optional default purchase price/currency.
+
+#### `src/MiniERP.Web/Controllers/PurchaseOrdersController.cs` (key behavior, line-level summary)
+- `[Authorize]` controller with DbContext, company context, number-sequence service, and `IAuthorizationService` injected.
+- `Index` (read permission): requires active company; lists company-scoped POs newest-first with vendor name projection.
+- `Details` (read permission): loads company-scoped PO with lines; resolves vendor name/product labels; computes `CanManage`/`CanApprove` for action buttons.
+- `Create` GET/POST (manage permission): validates active company; validates vendor/products belong to active company and are active; allocates PO number via `INumberSequenceService.NextAsync("PO")`; creates draft PO, applies header/lines, saves.
+- `Edit` GET/POST (manage permission): company-scoped load with lines; only Draft editable; validates input; updates header; removes old line rows and replaces lines; saves.
+- Workflow actions (POST + antiforgery + permission): `Submit`/`Cancel` require manage; `Approve`/`Reject`/`Confirm` require approve; all execute through `TransitionAsync` which enforces company scope, catches invalid transitions, stores error in TempData, redirects to details.
+- Helpers: `ResolveCompanyAsync` (active company + DataAreaId), `ValidateModelAsync` (line presence, active vendor/product checks, company-scope checks), `PopulateOptionsAsync` (active vendor/product dropdowns).
+
+#### `src/MiniERP.Web/Views/PurchaseOrders/Index.cshtml`
+- Renders PO table (number/vendor/date/status/currency/total) with "New purchase order" action and details link.
+
+#### `src/MiniERP.Web/Views/PurchaseOrders/Edit.cshtml`
+- Draft create/edit form with vendor/date/currency/notes header and editable line rows (product/qty/unit price).
+- Includes JS `addPoLine()` to append a new line row client-side using server-rendered product options; server recalculates totals.
+
+#### `src/MiniERP.Web/Views/PurchaseOrders/Details.cshtml`
+- Shows PO header, lines, totals, and status badge.
+- Renders workflow buttons conditionally by status and permissions (Edit/Submit/Cancel for manage; Approve/Reject/Confirm for approve).
+
+#### `src/MiniERP.Web/Views/Shared/_Layout.cshtml`
+- Adds `canPurchaseOrders` (PurchaseOrdersRead policy check).
+- Adds "Procurement" nav dropdown with "Purchase orders" link when permitted.
+
+### E. Tests (`test(procurement): cover purchase order rules and company isolation` / `a26ad79`)
+
+#### `tests/MiniERP.UnitTests/Domain/PurchaseOrderTests.cs`
+- `NewPurchaseOrder_IsDraft_AndNormalizesValues` - checks defaults/normalization.
+- `ReplaceLines_RecalculatesTotal_AndNumbersLines` - verifies line numbering and total.
+- `StatusTransitions_FollowRules` - verifies Draft->Submitted->Approved->Confirmed and blocks cancel after confirm.
+- `CannotSubmitWithoutLines_OrEditAfterSubmit` - verifies business-rule guards.
+
+#### `tests/MiniERP.IntegrationTests/Web/PurchaseOrderTests.cs`
+- `Admin_CanCreateDraftPurchaseOrder_AndItIsListed` - signs in/selects USMF, creates PO via real HTTP form POST, asserts redirect/details content and DB state (Draft, total, one line).
+- `CompanyScope_PreventsViewingForeignCompanyPurchaseOrder` - creates PO in foreign company, asserts USMF user gets NotFound.
+- Helpers seed/select company and extract antiforgery token (same pattern as master-data tests).
+
+## Verification evidence (M3 slice)
+
+- `dotnet build src/MiniERP.Web/MiniERP.Web.csproj` - passed (0 errors; existing NuGet vulnerability warnings only).
+- `dotnet build MiniERP.slnx` - passed (0 errors; warnings only).
+- `dotnet test tests/MiniERP.UnitTests/MiniERP.UnitTests.csproj` - passed (14/14).
+- `dotnet test tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj --filter FullyQualifiedName~PurchaseOrderTests` - passed (2/2) after fixing test setup to create vendor/product when missing.
+- `dotnet test MiniERP.slnx` - passed: 14 unit, 9 integration, 2 architecture (25 total).
+
+## M3 status (lettered)
+
+- A. PO domain model + status rules: done.
+- B. EF mappings + DbSets + migration: done.
+- C. Permissions + navigation: done.
+- D. PO CRUD/workflow UI (company-scoped): done.
+- E. Unit/integration tests for PO slice: done.
+- F. Requisitions: not started.
+- G. Product receipts / GRN + partial receiving: not started.
+- H. Vendor invoice matching: not started.
+- I. Approval/workflow engine integration (beyond simple status actions): not started.
