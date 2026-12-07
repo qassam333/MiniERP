@@ -1,8 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using MiniERP.Domain.Entities.Core;
 using MiniERP.Domain.Entities.Procurement;
-using MiniERP.Domain.Entities.System;
 
 namespace MiniERP.Infrastructure.Persistence.Configurations.Procurement;
 
@@ -17,6 +15,7 @@ public sealed class PurchaseOrderLineConfiguration : IEntityTypeConfiguration<Pu
         builder.Property(x => x.Quantity).HasPrecision(19, 4);
         builder.Property(x => x.UnitPrice).HasPrecision(19, 4);
         builder.Property(x => x.LineAmount).HasPrecision(19, 4);
+        builder.Property(x => x.ReceivedQuantity).HasPrecision(19, 4);
         builder.Property(x => x.CreatedBy).HasMaxLength(450);
         builder.Property(x => x.ModifiedBy).HasMaxLength(450);
         builder.Property(x => x.RowVersion).IsRowVersion();
@@ -24,7 +23,7 @@ public sealed class PurchaseOrderLineConfiguration : IEntityTypeConfiguration<Pu
         builder.HasIndex(x => new { x.PurchaseOrderId, x.LineNumber }).IsUnique();
         builder.HasIndex(x => new { x.CompanyId, x.ProductId });
 
-        builder.HasOne<Company>().WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
-        builder.HasOne<Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MiniERP.Domain.Entities.System.Company>().WithMany().HasForeignKey(x => x.CompanyId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasOne<MiniERP.Domain.Entities.Core.Product>().WithMany().HasForeignKey(x => x.ProductId).OnDelete(DeleteBehavior.Restrict);
     }
 }

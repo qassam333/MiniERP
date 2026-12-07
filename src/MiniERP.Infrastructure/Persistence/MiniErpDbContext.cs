@@ -34,6 +34,8 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     // Procurement
     public DbSet<PurchaseOrder> PurchaseOrders => Set<PurchaseOrder>();
     public DbSet<PurchaseOrderLine> PurchaseOrderLines => Set<PurchaseOrderLine>();
+    public DbSet<ProductReceipt> ProductReceipts => Set<ProductReceipt>();
+    public DbSet<ProductReceiptLine> ProductReceiptLines => Set<ProductReceiptLine>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

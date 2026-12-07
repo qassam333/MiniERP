@@ -10,17 +10,18 @@ public sealed class PurchaseOrderLine : CompanyEntity
     public decimal Quantity { get; private set; }
     public decimal UnitPrice { get; private set; }
     public decimal LineAmount { get; private set; }
+    public decimal ReceivedQuantity { get; private set; }
 
     private PurchaseOrderLine() { }
 
-    internal PurchaseOrderLine(long companyId, string dataAreaId, int lineNumber, long productId, decimal quantity, decimal unitPrice)
+    public PurchaseOrderLine(long companyId, string dataAreaId, int lineNumber, long productId, decimal quantity, decimal unitPrice)
     {
         if (companyId <= 0) throw new ArgumentException("CompanyId is required.", nameof(companyId));
         if (string.IsNullOrWhiteSpace(dataAreaId)) throw new ArgumentException("DataAreaId is required.", nameof(dataAreaId));
-        if (lineNumber <= 0) throw new ArgumentOutOfRangeException(nameof(lineNumber));
+        if (lineNumber <= 0) throw new ArgumentException("Line number must be positive.", nameof(lineNumber));
         if (productId <= 0) throw new ArgumentException("Product is required.", nameof(productId));
-        if (quantity <= 0) throw new ArgumentOutOfRangeException(nameof(quantity), "Quantity must be greater than zero.");
-        if (unitPrice < 0) throw new ArgumentOutOfRangeException(nameof(unitPrice), "Unit price cannot be negative.");
+        if (quantity <= 0) throw new ArgumentException("Quantity must be greater than zero.", nameof(quantity));
+        if (unitPrice < 0) throw new ArgumentException("Unit price cannot be negative.", nameof(unitPrice));
 
         CompanyId = companyId;
         DataAreaId = dataAreaId.Trim().ToUpperInvariant();
@@ -28,8 +29,17 @@ public sealed class PurchaseOrderLine : CompanyEntity
         ProductId = productId;
         Quantity = quantity;
         UnitPrice = unitPrice;
-        LineAmount = decimal.Round(quantity * unitPrice, 4, MidpointRounding.AwayFromZero);
+        LineAmount = decimal.Round(quantity * unitPrice, 2, MidpointRounding.AwayFromZero);
+        ReceivedQuantity = 0m;
     }
 
-    internal void SetPurchaseOrderId(long purchaseOrderId) => PurchaseOrderId = purchaseOrderId;
+    public void ApplyReceipt(decimal quantity)
+    {
+        if (quantity <= 0) throw new ArgumentException("Receipt quantity must be greater than zero.", nameof(quantity));
+        if (ReceivedQuantity + quantity > Quantity)
+            throw new InvalidOperationException("Cannot receive more than the ordered quantity.");
+        ReceivedQuantity += quantity;
+    }
+
+    public decimal RemainingQuantity => Quantity - ReceivedQuantity;
 }
