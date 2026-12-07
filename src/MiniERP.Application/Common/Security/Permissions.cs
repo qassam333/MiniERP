@@ -51,6 +51,13 @@ public static class Permissions
     public const string VendorInvoicesRead = "procurement.vendorinvoices.read";
     public const string VendorInvoicesManage = "procurement.vendorinvoices.manage";
 
+    // Inventory
+    public const string InventoryOnHandView = "inventory.onhand.view";
+    public const string InventoryTransactionsView = "inventory.transactions.view";
+    public const string InventoryAdjustmentsManage = "inventory.adjustments.manage";
+    public const string InventoryTransfersManage = "inventory.transfers.manage";
+    public const string InventoryReservationsManage = "inventory.reservations.manage";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -75,7 +82,13 @@ public static class Permissions
         new PermissionDescriptor(ProductReceiptsRead, "View product receipts"),
         new PermissionDescriptor(ProductReceiptsManage, "Post product receipts"),
         new PermissionDescriptor(VendorInvoicesRead, "View vendor invoices"),
-        new PermissionDescriptor(VendorInvoicesManage, "Post vendor invoices")
+        new PermissionDescriptor(VendorInvoicesManage, "Post vendor invoices"),
+
+        new PermissionDescriptor(InventoryOnHandView, "View inventory on-hand"),
+        new PermissionDescriptor(InventoryTransactionsView, "View inventory transactions"),
+        new PermissionDescriptor(InventoryAdjustmentsManage, "Post inventory adjustments"),
+        new PermissionDescriptor(InventoryTransfersManage, "Post inventory transfers"),
+        new PermissionDescriptor(InventoryReservationsManage, "Manage inventory reservations")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;
