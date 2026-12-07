@@ -1,0 +1,38 @@
+﻿@model MiniERP.Web.ViewModels.NumberSequenceEditViewModel
+@{
+    ViewData["Title"] = "New number sequence";
+}
+<h1 class="h4 mb-3">New number sequence</h1>
+<p class="text-muted small">The sequence is created for the currently selected company.</p>
+
+<div class="row">
+    <div class="col-md-6 col-lg-5">
+        <form method="post" asp-action="Create">
+            <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+            <div class="mb-3">
+                <label asp-for="SequenceCode" class="form-label"></label>
+                <input asp-for="SequenceCode" class="form-control" />
+                <span asp-validation-for="SequenceCode" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="Prefix" class="form-label"></label>
+                <input asp-for="Prefix" class="form-control" />
+                <span asp-validation-for="Prefix" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NextNumber" class="form-label"></label>
+                <input asp-for="NextNumber" class="form-control" />
+                <span asp-validation-for="NextNumber" class="text-danger small"></span>
+            </div>
+            <div class="mb-3">
+                <label asp-for="NumberPadding" class="form-label"></label>
+                <input asp-for="NumberPadding" class="form-control" />
+                <span asp-validation-for="NumberPadding" class="text-danger small"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Save</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

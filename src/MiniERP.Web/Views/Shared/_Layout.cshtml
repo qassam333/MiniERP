@@ -24,6 +24,17 @@
                         @if (User.Identity?.IsAuthenticated == true)
                         {
                             <li class="nav-item"><a class="nav-link" asp-controller="Company" asp-action="Select">Company</a></li>
+                            @if (User.IsInRole("Administrator"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">System</a>
+                                    <ul class="dropdown-menu">
+                                        <li><a class="dropdown-item" asp-controller="Companies" asp-action="Index">Companies</a></li>
+                                        <li><a class="dropdown-item" asp-controller="NumberSequences" asp-action="Index">Number sequences</a></li>
+                                        <li><a class="dropdown-item" asp-controller="AuditLogs" asp-action="Index">Audit log</a></li>
+                                    </ul>
+                                </li>
+                            }
                         }
                     </ul>
                     <ul class="navbar-nav">

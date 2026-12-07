@@ -1,0 +1,32 @@
+﻿@model MiniERP.Web.ViewModels.AuditLogListViewModel
+@{
+    ViewData["Title"] = "Audit log";
+}
+<h1 class="h4 mb-3">Audit log</h1>
+<p class="text-muted small">Recent system changes (latest 200).</p>
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>UTC time</th>
+            <th>User</th>
+            <th>Company</th>
+            <th>Action</th>
+            <th>Entity</th>
+            <th>Record</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.OccurredOnUtc.ToString("yyyy-MM-dd HH:mm:ss")</td>
+            <td>@item.UserName</td>
+            <td>@item.DataAreaId</td>
+            <td>@item.Action</td>
+            <td>@item.EntityName</td>
+            <td>@item.EntityId</td>
+        </tr>
+    }
+    </tbody>
+</table>

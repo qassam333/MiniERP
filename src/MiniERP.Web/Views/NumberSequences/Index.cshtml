@@ -1,0 +1,37 @@
+﻿@model MiniERP.Web.ViewModels.NumberSequenceListViewModel
+@{
+    ViewData["Title"] = "Number sequences";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Number sequences</h1>
+        <p class="text-muted small mb-0">Per-company document numbering (AX-inspired).</p>
+    </div>
+    <a class="btn btn-primary" asp-action="Create">New sequence</a>
+</div>
+
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+
+<table class="table table-sm table-striped align-middle">
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Code</th>
+            <th>Prefix</th>
+            <th>Next</th>
+            <th>Padding</th>
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var s in Model.Items)
+    {
+        <tr>
+            <td>@s.DataAreaId</td>
+            <td class="fw-semibold">@s.SequenceCode</td>
+            <td>@s.Prefix</td>
+            <td>@s.NextNumber</td>
+            <td>@s.NumberPadding</td>
+        </tr>
+    }
+    </tbody>
+</table>
