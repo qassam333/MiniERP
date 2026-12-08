@@ -811,3 +811,25 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 ### M6 status summary
 - Delivered: chart of accounts, manual general journal posting to immutable ledger entries, trial balance, basic AP/AR views.
 - Deferred: dimensions/posting profiles/period control, automatic source-document postings, settlements/payments journals, reversals, multi-currency revaluation.
+
+## 2026-12-08 - Milestone 7 (Workflow & HR) implementation
+
+### M7-A HR + workflow domain and persistence (1166025)
+- Added Department, Position, Employee entities (company/data-area, active flags, employee number unique per company) under src/MiniERP.Domain/Entities/HR/.
+- Added WorkflowDefinition, WorkflowStep, WorkflowAssignment under src/MiniERP.Domain/Entities/Workflow/ plus enums WorkflowStatus, WorkflowStepType.
+- Added EF configurations for both schemas (HR, Workflow) with keys/precision/indexes and FKs; registered DbSets in MiniErpDbContext.
+- Generated migration 20261208022032_HrWorkflow.
+
+### M7-B HR + workflow UI (1166025)
+- Added permissions hr.manage, workflow.manage, workflow.approve and registered them in Permissions.All so runtime policies exist.
+- Added CRUD controllers/views: Departments, Positions, Employees; WorkflowDefinitions (auto creates one approval step); WorkflowAssignments (list + approve/reject with audit metadata).
+- Added "Submit to workflow" action on draft purchase order details and SubmitPurchaseOrder endpoint that creates a pending assignment for the active PO workflow definition.
+- Added HR / Workflow navigation dropdown gated by the new permissions; fixed markup/layout quoting regression introduced during editing.
+
+### M7-C Verification (1166025)
+- WorkflowAssignmentTests.Admin_CanApprovePendingWorkflowAssignment passes.
+- dotnet test MiniERP.slnx: 18 unit, 2 architecture, 20 integration (40 total) all pass.
+
+### M7 status summary
+- Delivered: departments/positions/employees, workflow definitions with single approval step, pending/approved/rejected assignment tracking, PO submit-to-workflow and approval UI.
+- Deferred: multi-step/conditional routing by role, automatic document state transitions from approvals, notifications/delegation.

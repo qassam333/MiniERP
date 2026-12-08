@@ -124,10 +124,21 @@ Chart of accounts, journals, posting, ledger, AP/AR views.
 ### Deferred
 
 - Financial dimensions, posting profiles, period close/open controls, source-document auto-posting (GRN/vendor/customer invoices), payment journals/settlements, reversals, multi-currency revaluation.
-## M7 �?" Workflow & HR �?" Planned
+## M7 - Workflow & HR (Done, 2026-12-08)
 
-Workflow definitions/instances/assignments/history; employees, departments, positions.
+Workflow definitions/assignments/approvals and HR master data.
 
+### Delivered
+
+- HR domain: Department, Position, Employee (company-scoped, active flags, employee number uniqueness) with EF configs + migration 20261208022032_HrWorkflow.
+- Workflow domain: WorkflowDefinition, WorkflowStep, WorkflowAssignment (pending/approved/rejected, decision metadata) with EF configs.
+- Web UI: Departments/Positions/Employees CRUD (permission hr.manage); Workflow definitions CRUD (permission workflow.manage, auto single-step "Approval" step); Workflow assignments list with approve/reject (permission workflow.approve); "Submit to workflow" action on draft purchase orders; HR/Workflow nav menu.
+- Permissions registered in Permissions.All so policies resolve at startup.
+- Tests: WorkflowAssignmentTests.Admin_CanApprovePendingWorkflowAssignment verifies approval transition and comments persistence.
+
+### Deferred
+
+- Multi-step/conditional workflows, role-based step routing, document auto-transitions from approvals, notifications, delegation.
 ## M8 �?" Reporting & Dashboard �?" Planned
 
 Operational/financial reports, dashboard KPIs, PDF exports from real data.
