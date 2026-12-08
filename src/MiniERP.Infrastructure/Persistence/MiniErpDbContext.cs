@@ -6,6 +6,8 @@ using MiniERP.Domain.Entities.Inventory;
 using MiniERP.Domain.Entities.Procurement;
 using MiniERP.Domain.Entities.Sales;
 using MiniERP.Domain.Entities.Finance;
+using MiniERP.Domain.Entities.HR;
+using MiniERP.Domain.Entities.Workflow;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Identity;
 
@@ -55,6 +57,16 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<GeneralJournal> GeneralJournals => Set<GeneralJournal>();
     public DbSet<GeneralJournalLine> GeneralJournalLines => Set<GeneralJournalLine>();
     public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
+
+    // HR
+    public DbSet<Department> Departments => Set<Department>();
+    public DbSet<Position> Positions => Set<Position>();
+    public DbSet<Employee> Employees => Set<Employee>();
+
+    // Workflow
+    public DbSet<WorkflowDefinition> WorkflowDefinitions => Set<WorkflowDefinition>();
+    public DbSet<WorkflowStep> WorkflowSteps => Set<WorkflowStep>();
+    public DbSet<WorkflowAssignment> WorkflowAssignments => Set<WorkflowAssignment>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

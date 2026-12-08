@@ -1,0 +1,24 @@
+﻿@model IReadOnlyList<MiniERP.Web.ViewModels.WorkflowAssignmentRowViewModel>
+@{ ViewData["Title"] = "Workflow assignments"; }
+<div class="mb-3"><h1 class="h3 mb-1">Workflow assignments</h1><p class="text-muted mb-0">Pending and completed workflow decisions for the active company.</p></div>
+@if (TempData["Success"] is string s) { <div class="alert alert-success">@s</div> }
+@if (TempData["Error"] is string e) { <div class="alert alert-warning">@e</div> }
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Document</th><th>Workflow</th><th>Status</th><th>Submitted (UTC)</th><th>Completed (UTC)</th><th>Decision by</th><th>Comments</th><th></th></tr></thead><tbody>
+@foreach (var a in Model){
+<tr>
+  <td>@a.DocumentType<br /><span class="text-muted">@a.DocumentNumber</span></td>
+  <td>@a.WorkflowName</td>
+  <td>@a.Status</td>
+  <td>@a.SubmittedAtUtc.ToString("yyyy-MM-dd HH:mm")</td>
+  <td>@(a.CompletedAtUtc?.ToString("yyyy-MM-dd HH:mm") ?? "-")</td>
+  <td>@(a.DecisionByUserId ?? "-")</td>
+  <td>@(a.Comments ?? "-")</td>
+  <td class="text-end">
+    @if (a.Status == "Pending") {
+      <form asp-action="Approve" asp-route-id="@a.RecId" method="post" class="d-inline"><input type="hidden" name="comments" value="Approved in UI" /><button class="btn btn-sm btn-outline-success">Approve</button></form>
+      <form asp-action="Reject" asp-route-id="@a.RecId" method="post" class="d-inline ms-1"><input type="hidden" name="comments" value="Rejected in UI" /><button class="btn btn-sm btn-outline-danger">Reject</button></form>
+    }
+  </td>
+</tr>
+}
+</tbody></table>

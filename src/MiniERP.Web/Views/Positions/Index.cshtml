@@ -1,0 +1,8 @@
+﻿@model IReadOnlyList<MiniERP.Web.ViewModels.PositionRowViewModel>
+@{ ViewData["Title"] = "Positions"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Positions</h1><p class="text-muted mb-0">Job positions for the active company.</p></div><a class="btn btn-primary" asp-action="Create">New position</a></div>
+@if (TempData["Success"] is string s) { <div class="alert alert-success">@s</div> }
+@if (TempData["Error"] is string e) { <div class="alert alert-warning">@e</div> }
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Title</th><th>Department</th><th>Active</th><th></th></tr></thead><tbody>
+@foreach (var p in Model){<tr><td>@p.Title</td><td>@p.Department</td><td>@(p.IsActive?"Yes":"No")</td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@p.RecId">Edit</a></td></tr>}
+</tbody></table>

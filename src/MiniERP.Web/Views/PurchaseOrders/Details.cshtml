@@ -1,4 +1,4 @@
-﻿@model MiniERP.Domain.Entities.Procurement.PurchaseOrder
+@model MiniERP.Domain.Entities.Procurement.PurchaseOrder
 @using MiniERP.Domain.Enums
 @{
     ViewData["Title"] = $"Purchase order {Model.OrderNumber}";
@@ -53,6 +53,7 @@
     {
         <a class="btn btn-outline-primary" asp-action="Edit" asp-route-id="@Model.RecId">Edit</a>
         <form asp-action="Submit" asp-route-id="@Model.RecId" method="post"><button class="btn btn-primary" type="submit">Submit</button></form>
+        <form asp-controller="WorkflowAssignments" asp-action="SubmitPurchaseOrder" asp-route-id="@Model.RecId" method="post"><button class="btn btn-outline-primary" type="submit">Submit to workflow</button></form>
         <form asp-action="Cancel" asp-route-id="@Model.RecId" method="post"><button class="btn btn-outline-danger" type="submit">Cancel</button></form>
     }
     @if (canApprove && Model.Status == PurchaseOrderStatus.Submitted)

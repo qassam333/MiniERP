@@ -1,0 +1,8 @@
+﻿@model IReadOnlyList<MiniERP.Web.ViewModels.WorkflowDefinitionRowViewModel>
+@{ ViewData["Title"] = "Workflow definitions"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Workflow definitions</h1><p class="text-muted mb-0">Simple approval workflows per document type (active company).</p></div><a class="btn btn-primary" asp-action="Create">New definition</a></div>
+@if (TempData["Success"] is string s) { <div class="alert alert-success">@s</div> }
+@if (TempData["Error"] is string e) { <div class="alert alert-warning">@e</div> }
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Name</th><th>Document type</th><th>Steps</th><th>Active</th><th>Description</th><th></th></tr></thead><tbody>
+@foreach (var r in Model){<tr><td>@r.Name</td><td>@r.DocumentType</td><td>@r.StepCount</td><td>@(r.IsActive?"Yes":"No")</td><td>@r.Description</td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Edit" asp-route-id="@r.RecId">Edit</a></td></tr>}
+</tbody></table>

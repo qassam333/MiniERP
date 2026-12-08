@@ -42,6 +42,9 @@
     var canGeneralJournals = isAuthenticated && await CanAsync(Permissions.GeneralJournalsRead);
     var canLedger = isAuthenticated && await CanAsync(Permissions.LedgerView);
     var hasFinance = canChartOfAccounts || canGeneralJournals || canLedger;
+    var canHr = isAuthenticated && await CanAsync(Permissions.HrManage);
+    var canWorkflowManage = isAuthenticated && await CanAsync(Permissions.WorkflowManage);
+    var canWorkflowApprove = isAuthenticated && await CanAsync(Permissions.WorkflowApprove);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -109,11 +112,36 @@
                         }
                         @if (hasSales)
                         {
-                            <li class=""nav-item dropdown"">
-                                <a class=""nav-link dropdown-toggle"" href=""#"" role=""button"" data-bs-toggle=""dropdown"" aria-expanded=""false"">Sales</a>
-                                <ul class=""dropdown-menu"">
-                                    @if (canSalesOrders) { <li><a class=""dropdown-item"" asp-controller=""SalesOrders"" asp-action=""Index"">Sales orders</a></li> }
-                                    @if (canCustomerInvoices) { <li><a class=""dropdown-item"" asp-controller=""CustomerInvoices"" asp-action=""Index"">Customer invoices</a></li> }
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Sales</a>
+                                <ul class="dropdown-menu">
+                                    @if (canSalesOrders) { <li><a class="dropdown-item" asp-controller="SalesOrders" asp-action="Index">Sales orders</a></li> }
+                                    @if (canCustomerInvoices) { <li><a class="dropdown-item" asp-controller="CustomerInvoices" asp-action="Index">Customer invoices</a></li> }
+                                </ul>
+                            </li>
+                        }
+                        @if (hasFinance)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Finance</a>
+                                <ul class="dropdown-menu">
+                                    @if (canChartOfAccounts) { <li><a class="dropdown-item" asp-controller="ChartOfAccounts" asp-action="Index">Chart of accounts</a></li> }
+                                    @if (canGeneralJournals) { <li><a class="dropdown-item" asp-controller="GeneralJournals" asp-action="Index">General journals</a></li> }
+                                    @if (canLedger) { <li><a class="dropdown-item" asp-controller="Ledger" asp-action="Index">Ledger / Trial balance</a></li> }
+                                </ul>
+                            </li>
+                        }
+                        @if (canHr || canWorkflowManage || canWorkflowApprove)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">HR / Workflow</a>
+                                <ul class="dropdown-menu">
+                                    @if (canHr) { <li><a class="dropdown-item" asp-controller="Departments" asp-action="Index">Departments</a></li> }
+                                    @if (canHr) { <li><a class="dropdown-item" asp-controller="Positions" asp-action="Index">Positions</a></li> }
+                                    @if (canHr) { <li><a class="dropdown-item" asp-controller="Employees" asp-action="Index">Employees</a></li> }
+                                    @if (canHr && (canWorkflowManage || canWorkflowApprove)) { <li><hr class="dropdown-divider" /></li> }
+                                    @if (canWorkflowManage) { <li><a class="dropdown-item" asp-controller="WorkflowDefinitions" asp-action="Index">Workflow definitions</a></li> }
+                                    @if (canWorkflowApprove) { <li><a class="dropdown-item" asp-controller="WorkflowAssignments" asp-action="Index">Workflow assignments</a></li> }
                                 </ul>
                             </li>
                         }

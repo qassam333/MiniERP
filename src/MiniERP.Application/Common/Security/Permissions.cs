@@ -1,4 +1,4 @@
-namespace MiniERP.Application.Common.Security;
+﻿namespace MiniERP.Application.Common.Security;
 
 /// <summary>
 /// Well-known role names seeded by the application.
@@ -72,6 +72,11 @@ public static class Permissions
     public const string GeneralJournalsPost = "finance.journals.post";
     public const string LedgerView = "finance.ledger.view";
 
+    // HR / Workflow
+    public const string HrManage = "hr.manage";
+    public const string WorkflowManage = "workflow.manage";
+    public const string WorkflowApprove = "workflow.approve";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -114,10 +119,15 @@ public static class Permissions
         new PermissionDescriptor(GeneralJournalsRead, "View general journals"),
         new PermissionDescriptor(GeneralJournalsManage, "Create and edit general journals"),
         new PermissionDescriptor(GeneralJournalsPost, "Post general journals"),
-        new PermissionDescriptor(LedgerView, "View ledger entries and trial balance")
+        new PermissionDescriptor(LedgerView, "View ledger entries and trial balance"),
+
+        new PermissionDescriptor(HrManage, "Manage departments, positions, and employees"),
+        new PermissionDescriptor(WorkflowManage, "Manage workflow definitions"),
+        new PermissionDescriptor(WorkflowApprove, "Approve or reject workflow assignments")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;
 }
 
 public sealed record PermissionDescriptor(string Value, string DisplayName);
+
