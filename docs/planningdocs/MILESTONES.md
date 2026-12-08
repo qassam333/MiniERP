@@ -8,14 +8,14 @@ This file breaks the master plan into deliverable milestones for implementation 
 - In progress
 - Planned
 
-## M0 �?" Skeleton & Tooling �?" Done
+## M0 - Skeleton & Tooling - Done
 
 - Solution/projects and dependency rules.
 - Baseline dashboard shell and docs.
 - Initial unit/integration/architecture tests.
 - Build/test infrastructure.
 
-## M1 �?" Foundation �?" Done
+## M1 - Foundation - Done
 
 Deliverable: a working authenticated multi-company foundation.
 
@@ -42,7 +42,7 @@ Deliverable: a working authenticated multi-company foundation.
 - SQL Server-specific concurrency and constraint integration tests (require a live SQL Server).
 - Broader permission coverage for business modules as they are introduced.
 
-## M2 �?" Master Data �?" Done
+## M2 - Master Data - Done
 
 Products, categories, customers, vendors, units, currencies, warehouses, locations, CRUD, validation, company scoping.
 
@@ -56,7 +56,7 @@ Products, categories, customers, vendors, units, currencies, warehouses, locatio
 - Domain tests for master-data normalization/validation.
 - Integration tests for CRUD flow and cross-company isolation.
 
-## M3 �?" Procurement �?" Done (core)
+## M3 - Procurement - Done (core)
 
 Purchase orders/lines, approvals, product receipts, partial receiving, vendor invoice matching.
 
