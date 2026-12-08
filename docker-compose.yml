@@ -17,7 +17,9 @@
   web:
     build: .
     depends_on:
-      - sqlserver
+      sqlserver:
+        condition: service_healthy
+    restart: unless-stopped
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ASPNETCORE_URLS: http://+:8080
@@ -29,3 +31,4 @@
 
 volumes:
   sqldata:
+
