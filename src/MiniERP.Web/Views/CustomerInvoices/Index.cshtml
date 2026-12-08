@@ -1,0 +1,17 @@
+﻿@model MiniERP.Web.ViewModels.CustomerInvoiceListViewModel
+@{ ViewData["Title"] = "Customer invoices"; }
+<h1 class="h4 mb-3">Customer invoices</h1>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Invoice</th><th>Customer</th><th>Sales order</th><th>Date</th><th>Due</th><th class="text-end">Total</th><th class="text-end">Paid</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var item in Model.Items)
+    {
+        <tr>
+            <td>@item.InvoiceNumber</td><td>@item.CustomerName</td><td>@item.SalesOrderNumber</td><td>@item.InvoiceDate.ToString("yyyy-MM-dd")</td><td>@item.DueDate.ToString("yyyy-MM-dd")</td><td class="text-end">@item.TotalAmount.ToString("N2")</td><td class="text-end">@item.PaidAmount.ToString("N2")</td><td>@item.Status</td>
+            <td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@item.RecId">Open</a></td>
+        </tr>
+    }
+    </tbody>
+</table>

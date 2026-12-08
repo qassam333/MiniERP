@@ -1,4 +1,4 @@
-﻿@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService AuthorizationService
 @{
     var isAuthenticated = User.Identity?.IsAuthenticated == true;
@@ -35,6 +35,9 @@
     var canTransfer = isAuthenticated && await CanAsync(Permissions.InventoryTransfersManage);
     var canReserve = isAuthenticated && await CanAsync(Permissions.InventoryReservationsManage);
     var hasInventory = canOnHand || canInvTx || canAdjust || canTransfer || canReserve;
+    var canSalesOrders = isAuthenticated && await CanAsync(Permissions.SalesOrdersRead);
+    var canCustomerInvoices = isAuthenticated && await CanAsync(Permissions.CustomerInvoicesRead);
+    var hasSales = canSalesOrders || canCustomerInvoices;
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -97,6 +100,16 @@
                                     @if (canAdjust) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Adjust">Adjustment</a></li> }
                                     @if (canTransfer) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Transfer">Transfer</a></li> }
                                     @if (canReserve) { <li><a class="dropdown-item" asp-controller="Inventory" asp-action="Reservations">Reservations</a></li> }
+                                </ul>
+                            </li>
+                        }
+                        @if (hasSales)
+                        {
+                            <li class=""nav-item dropdown"">
+                                <a class=""nav-link dropdown-toggle"" href=""#"" role=""button"" data-bs-toggle=""dropdown"" aria-expanded=""false"">Sales</a>
+                                <ul class=""dropdown-menu"">
+                                    @if (canSalesOrders) { <li><a class=""dropdown-item"" asp-controller=""SalesOrders"" asp-action=""Index"">Sales orders</a></li> }
+                                    @if (canCustomerInvoices) { <li><a class=""dropdown-item"" asp-controller=""CustomerInvoices"" asp-action=""Index"">Customer invoices</a></li> }
                                 </ul>
                             </li>
                         }

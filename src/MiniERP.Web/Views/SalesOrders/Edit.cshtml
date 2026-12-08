@@ -1,0 +1,39 @@
+﻿@model MiniERP.Web.ViewModels.SalesOrderEditViewModel
+@{ ViewData["Title"] = Model.RecId.HasValue ? $"Edit {Model.OrderNumber}" : "New sales order"; }
+<h1 class="h4 mb-3">@(Model.RecId.HasValue ? $"Edit sales order {Model.OrderNumber}" : "New sales order")</h1>
+<form method="post" asp-action="@(Model.RecId.HasValue ? "Edit" : "Create")" asp-route-id="@Model.RecId">
+    <div asp-validation-summary="ModelOnly" class="text-danger small mb-2"></div>
+    <div class="row">
+        <div class="col-md-4 mb-3"><label asp-for="CustomerId" class="form-label"></label><select asp-for="CustomerId" class="form-select"><option value="">-- select customer --</option>@foreach (var o in Model.CustomerOptions){<option value="@o.Id" selected="@(Model.CustomerId==o.Id)">@o.Label</option>}</select></div>
+        <div class="col-md-2 mb-3"><label asp-for="OrderDate" class="form-label"></label><input asp-for="OrderDate" type="date" class="form-control" /></div>
+        <div class="col-md-2 mb-3"><label asp-for="RequestedDeliveryDate" class="form-label"></label><input asp-for="RequestedDeliveryDate" type="date" class="form-control" /></div>
+        <div class="col-md-2 mb-3"><label asp-for="CurrencyCode" class="form-label"></label><select asp-for="CurrencyCode" class="form-select">@foreach (var c in Model.CurrencyOptions){<option value="@c" selected="@(Model.CurrencyCode==c)">@c</option>}</select></div>
+        <div class="col-md-2 mb-3"><label asp-for="DefaultWarehouseId" class="form-label"></label><select asp-for="DefaultWarehouseId" class="form-select"><option value="">-- none --</option>@foreach (var o in Model.WarehouseOptions){<option value="@o.Id" selected="@(Model.DefaultWarehouseId==o.Id)">@o.Label</option>}</select></div>
+    </div>
+    <div class="mb-3"><label asp-for="Notes" class="form-label"></label><textarea asp-for="Notes" class="form-control" rows="2"></textarea></div>
+    <h2 class="h6">Lines</h2>
+    <table class="table table-sm align-middle">
+        <thead><tr><th>Product</th><th style="width:140px">Qty</th><th style="width:140px">Unit price</th><th style="width:120px">Disc %</th></tr></thead>
+        <tbody>
+        @for (var i = 0; i < Model.Lines.Count; i++)
+        {
+            <tr>
+                <td>
+                    <input type="hidden" asp-for="Lines[i].RecId" />
+                    <select asp-for="Lines[i].ProductId" class="form-select form-select-sm">
+                        <option value="">-- select product --</option>
+                        @foreach (var o in Model.ProductOptions){<option value="@o.Id" selected="@(Model.Lines[i].ProductId==o.Id)">@o.Label</option>}
+                    </select>
+                </td>
+                <td><input asp-for="Lines[i].Quantity" class="form-control form-control-sm" /></td>
+                <td><input asp-for="Lines[i].UnitPrice" class="form-control form-control-sm" /></td>
+                <td><input asp-for="Lines[i].DiscountPercent" class="form-control form-control-sm" /></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    <p class="text-muted small">Tip: fill the first line; add more by saving as draft and editing (simple MVP line editor).</p>
+    <button class="btn btn-primary" type="submit">Save</button>
+    <a asp-action="Index" class="btn btn-outline-secondary">Cancel</a>
+</form>
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

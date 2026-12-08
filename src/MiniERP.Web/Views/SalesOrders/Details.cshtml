@@ -1,0 +1,40 @@
+﻿@model MiniERP.Web.ViewModels.SalesOrderDetailsViewModel
+@{ ViewData["Title"] = $"Sales order {Model.OrderNumber}"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Sales order @Model.OrderNumber</h1>
+        <div class="text-muted small">@Model.CustomerName · @Model.OrderDate.ToString("yyyy-MM-dd") · @Model.Status</div>
+    </div>
+    <div class="d-flex gap-2">
+        @if (Model.CanEdit) { <a class="btn btn-outline-primary btn-sm" asp-action="Edit" asp-route-id="@Model.RecId">Edit</a> }
+        @if (Model.CanSubmit) { <form method="post" asp-action="Submit" asp-route-id="@Model.RecId">@Html.AntiForgeryToken()<button class="btn btn-sm btn-primary">Submit</button></form> }
+        @if (Model.CanApprove) { <form method="post" asp-action="Approve" asp-route-id="@Model.RecId">@Html.AntiForgeryToken()<button class="btn btn-sm btn-success">Approve</button></form> }
+        @if (Model.CanApprove) { <form method="post" asp-action="Reject" asp-route-id="@Model.RecId">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-danger">Reject</button></form> }
+        @if (Model.CanReserve) { <form method="post" asp-action="Reserve" asp-route-id="@Model.RecId">@Html.AntiForgeryToken()<button class="btn btn-sm btn-warning">Reserve stock</button></form> }
+        @if (Model.CanShip) { <a class="btn btn-sm btn-info" asp-action="Ship" asp-route-id="@Model.RecId">Ship</a> }
+        @if (Model.CanInvoice) { <form method="post" asp-action="CreateInvoice" asp-route-id="@Model.RecId">@Html.AntiForgeryToken()<button class="btn btn-sm btn-dark">Create invoice</button></form> }
+        @if (Model.CanCancel) { <form method="post" asp-action="Cancel" asp-route-id="@Model.RecId">@Html.AntiForgeryToken()<button class="btn btn-sm btn-outline-secondary">Cancel</button></form> }
+        <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Back</a>
+    </div>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<dl class="row">
+    <dt class="col-sm-2">Customer</dt><dd class="col-sm-4">@Model.CustomerName</dd>
+    <dt class="col-sm-2">Currency</dt><dd class="col-sm-4">@Model.CurrencyCode</dd>
+    <dt class="col-sm-2">Requested delivery</dt><dd class="col-sm-4">@(Model.RequestedDeliveryDate?.ToString("yyyy-MM-dd") ?? "-")</dd>
+    <dt class="col-sm-2">Warehouse</dt><dd class="col-sm-4">@(Model.WarehouseName ?? "-")</dd>
+    <dt class="col-sm-2">Notes</dt><dd class="col-sm-10">@(Model.Notes ?? "-")</dd>
+</dl>
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>#</th><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Disc %</th><th class="text-end">Amount</th><th class="text-end">Reserved</th><th class="text-end">Shipped</th><th class="text-end">Invoiced</th><th class="text-end">Remaining</th></tr></thead>
+    <tbody>
+    @foreach (var l in Model.Lines)
+    {
+        <tr>
+            <td>@l.LineNumber</td><td>@l.Product</td><td class="text-end">@l.Quantity.ToString("N2")</td><td class="text-end">@l.UnitPrice.ToString("N2")</td><td class="text-end">@l.DiscountPercent.ToString("N2")</td><td class="text-end">@l.LineAmount.ToString("N2")</td><td class="text-end">@l.ReservedQuantity.ToString("N2")</td><td class="text-end">@l.ShippedQuantity.ToString("N2")</td><td class="text-end">@l.InvoicedQuantity.ToString("N2")</td><td class="text-end">@l.RemainingQuantity.ToString("N2")</td>
+        </tr>
+    }
+    </tbody>
+    <tfoot><tr><th colspan="5" class="text-end">Total</th><th class="text-end">@Model.TotalAmount.ToString("N2")</th><th colspan="4"></th></tr></tfoot>
+</table>

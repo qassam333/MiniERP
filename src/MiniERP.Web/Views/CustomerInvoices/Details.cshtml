@@ -1,0 +1,39 @@
+﻿@model MiniERP.Web.ViewModels.CustomerInvoiceDetailsViewModel
+@{ ViewData["Title"] = $"Invoice {Model.InvoiceNumber}"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h1 class="h4 mb-0">Customer invoice @Model.InvoiceNumber</h1>
+        <div class="text-muted small">@Model.CustomerName · SO <a asp-controller="SalesOrders" asp-action="Details" asp-route-id="@Model.SalesOrderId">@Model.SalesOrderNumber</a></div>
+    </div>
+    <a class="btn btn-sm btn-outline-secondary" asp-action="Index">Back</a>
+</div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<dl class="row">
+    <dt class="col-sm-2">Invoice date</dt><dd class="col-sm-4">@Model.InvoiceDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-2">Due date</dt><dd class="col-sm-4">@Model.DueDate.ToString("yyyy-MM-dd")</dd>
+    <dt class="col-sm-2">Currency</dt><dd class="col-sm-4">@Model.CurrencyCode</dd>
+    <dt class="col-sm-2">Status</dt><dd class="col-sm-4">@Model.Status</dd>
+    <dt class="col-sm-2">Total</dt><dd class="col-sm-4">@Model.TotalAmount.ToString("N2")</dd>
+    <dt class="col-sm-2">Paid / Balance</dt><dd class="col-sm-4">@Model.PaidAmount.ToString("N2") / @Model.Balance.ToString("N2")</dd>
+</dl>
+<table class="table table-sm table-striped align-middle">
+    <thead><tr><th>Product</th><th class="text-end">Qty</th><th class="text-end">Unit price</th><th class="text-end">Disc %</th><th class="text-end">Amount</th></tr></thead>
+    <tbody>
+    @foreach (var l in Model.Lines)
+    {
+        <tr><td>@l.Product</td><td class="text-end">@l.Quantity.ToString("N2")</td><td class="text-end">@l.UnitPrice.ToString("N2")</td><td class="text-end">@l.DiscountPercent.ToString("N2")</td><td class="text-end">@l.LineAmount.ToString("N2")</td></tr>
+    }
+    </tbody>
+</table>
+@if (Model.Status != MiniERP.Domain.Enums.CustomerInvoiceStatus.Paid)
+{
+    <form method="post" asp-action="RegisterPayment" asp-route-id="@Model.RecId" class="row g-2 align-items-end">
+        @Html.AntiForgeryToken()
+        <div class="col-auto">
+            <label class="form-label">Payment amount</label>
+            <input name="amount" type="number" step="0.01" min="0.01" class="form-control" value="@Model.Balance.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)" />
+        </div>
+        <div class="col-auto"><button class="btn btn-primary" type="submit">Register payment</button></div>
+    </form>
+}

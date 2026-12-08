@@ -1,4 +1,4 @@
-﻿using System.Security.Claims;
+using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using MiniERP.Application.Common.Security;
@@ -67,7 +67,7 @@ public static class MiniErpWebSeeder
         }
 
         var existingSeq = await db.NumberSequences.Where(x => x.CompanyId == company.RecId).Select(x => x.SequenceCode).ToListAsync();
-        var required = new[] { ("PO", "PO-"), ("GRN", "GRN-"), ("VI", "VI-"), ("SO", "SO-"), ("JV", "JV-") };
+        var required = new[] { ("PO", "PO-"), ("GRN", "GRN-"), ("VI", "VI-"), ("SO", "SO-"), ("CI", "CI-"), ("JV", "JV-") };
         foreach (var (code, prefix) in required)
         {
             if (!existingSeq.Contains(code, StringComparer.OrdinalIgnoreCase))
