@@ -188,7 +188,39 @@ public sealed class SalesOrdersController : Controller
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Policy = "Permission:" + Permissions.SalesOrdersManage)]
-    public async Task<IActionResult> Cancel(long id) => await TransitionAsync(id, o => o.Cancel(), "cancelled");
+    public async Task<IActionResult> Cancel(long id)
+    {
+        var ctx = await ResolveCompanyAsync();
+        if (ctx is null) { TempData["Error"] = "Select a company first."; return RedirectToAction("Select", "Company"); }
+        var order = await _db.SalesOrders.Include(x => x.Lines).FirstOrDefaultAsync(x => x.RecId == id && x.CompanyId == ctx.Value.CompanyId);
+        if (order is null) return NotFound();
+
+        try
+        {
+            var tx = _db.Database.ProviderName?.EndsWith("InMemory", StringComparison.Ordinal) == true
+                ? null
+                : await _db.Database.BeginTransactionAsync();
+            await using (tx)
+            {
+                foreach (var line in order.Lines.Where(l => l.InventoryReservationId.HasValue && l.ReservedQuantity > l.ShippedQuantity))
+                {
+                    await _inventory.ReleaseReservationAsync(ctx.Value.CompanyId, line.InventoryReservationId!.Value);
+                }
+
+                order.Cancel();
+                await _db.SaveChangesAsync();
+                if (tx is not null) await tx.CommitAsync();
+            }
+
+            TempData["Success"] = $"Sales order {order.OrderNumber} cancelled.";
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentException)
+        {
+            TempData["Error"] = ex.Message;
+        }
+
+        return RedirectToAction(nameof(Details), new { id });
+    }
 
     [HttpPost, ValidateAntiForgeryToken]
     [Authorize(Policy = "Permission:" + Permissions.SalesOrdersManage)]
