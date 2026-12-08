@@ -65,6 +65,13 @@ public static class Permissions
     public const string CustomerInvoicesRead = "sales.customerinvoices.read";
     public const string CustomerInvoicesManage = "sales.customerinvoices.manage";
 
+    // Finance
+    public const string ChartOfAccountsManage = "finance.accounts.manage";
+    public const string GeneralJournalsRead = "finance.journals.read";
+    public const string GeneralJournalsManage = "finance.journals.manage";
+    public const string GeneralJournalsPost = "finance.journals.post";
+    public const string LedgerView = "finance.ledger.view";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -101,7 +108,13 @@ public static class Permissions
         new PermissionDescriptor(SalesOrdersManage, "Create and edit sales orders"),
         new PermissionDescriptor(SalesOrdersApprove, "Approve sales orders"),
         new PermissionDescriptor(CustomerInvoicesRead, "View customer invoices"),
-        new PermissionDescriptor(CustomerInvoicesManage, "Post customer invoices and payments")
+        new PermissionDescriptor(CustomerInvoicesManage, "Post customer invoices and payments"),
+
+        new PermissionDescriptor(ChartOfAccountsManage, "Manage chart of accounts"),
+        new PermissionDescriptor(GeneralJournalsRead, "View general journals"),
+        new PermissionDescriptor(GeneralJournalsManage, "Create and edit general journals"),
+        new PermissionDescriptor(GeneralJournalsPost, "Post general journals"),
+        new PermissionDescriptor(LedgerView, "View ledger entries and trial balance")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;

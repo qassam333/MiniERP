@@ -5,6 +5,7 @@ using MiniERP.Domain.Entities.Core;
 using MiniERP.Domain.Entities.Inventory;
 using MiniERP.Domain.Entities.Procurement;
 using MiniERP.Domain.Entities.Sales;
+using MiniERP.Domain.Entities.Finance;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Identity;
 
@@ -48,6 +49,12 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<SalesOrderLine> SalesOrderLines => Set<SalesOrderLine>();
     public DbSet<CustomerInvoice> CustomerInvoices => Set<CustomerInvoice>();
     public DbSet<CustomerInvoiceLine> CustomerInvoiceLines => Set<CustomerInvoiceLine>();
+
+    // Finance
+    public DbSet<MainAccount> MainAccounts => Set<MainAccount>();
+    public DbSet<GeneralJournal> GeneralJournals => Set<GeneralJournal>();
+    public DbSet<GeneralJournalLine> GeneralJournalLines => Set<GeneralJournalLine>();
+    public DbSet<LedgerEntry> LedgerEntries => Set<LedgerEntry>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {

@@ -38,6 +38,10 @@
     var canSalesOrders = isAuthenticated && await CanAsync(Permissions.SalesOrdersRead);
     var canCustomerInvoices = isAuthenticated && await CanAsync(Permissions.CustomerInvoicesRead);
     var hasSales = canSalesOrders || canCustomerInvoices;
+    var canChartOfAccounts = isAuthenticated && await CanAsync(Permissions.ChartOfAccountsManage);
+    var canGeneralJournals = isAuthenticated && await CanAsync(Permissions.GeneralJournalsRead);
+    var canLedger = isAuthenticated && await CanAsync(Permissions.LedgerView);
+    var hasFinance = canChartOfAccounts || canGeneralJournals || canLedger;
 }
 <!DOCTYPE html>
 <html lang="en">

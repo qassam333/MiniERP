@@ -1,0 +1,8 @@
+﻿@model MiniERP.Web.ViewModels.GeneralJournalListViewModel
+@{ ViewData["Title"] = "General journals"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">General journals</h1><p class="text-muted mb-0">Draft, validate, and post balanced journals.</p></div><a class="btn btn-primary" asp-action="Create">New journal</a></div>
+@if (TempData["Success"] is string ok) { <div class="alert alert-success">@ok</div> }
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Number</th><th>Date</th><th>Description</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th>Status</th><th></th></tr></thead><tbody>
+@foreach (var j in Model.Items){<tr><td>@j.JournalNumber</td><td>@j.JournalDate.ToString("yyyy-MM-dd")</td><td>@j.Description</td><td class="text-end">@j.TotalDebit.ToString("N2")</td><td class="text-end">@j.TotalCredit.ToString("N2")</td><td>@j.Status</td><td class="text-end"><a class="btn btn-sm btn-outline-secondary" asp-action="Details" asp-route-id="@j.RecId">Open</a></td></tr>}
+</tbody></table>

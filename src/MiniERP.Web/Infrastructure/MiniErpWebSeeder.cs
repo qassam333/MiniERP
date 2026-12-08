@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using MiniERP.Application.Common.Security;
 using MiniERP.Domain.Entities.Core;
 using MiniERP.Domain.Entities.System;
+using MiniERP.Domain.Entities.Finance;
 using MiniERP.Infrastructure.Identity;
 using MiniERP.Infrastructure.Persistence;
 
