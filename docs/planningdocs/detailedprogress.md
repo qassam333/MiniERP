@@ -1,4 +1,4 @@
-﻿# Detailed Progress Log
+# Detailed Progress Log
 
 This file records what was implemented, why it was implemented, and a line-by-line explanation of the code added during Milestone 1 completion and Milestone 2.
 
@@ -732,3 +732,62 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 - Reservation UI currently supports create/list only (release/consume flows deferred; service/domain supports status).
 - On-hand is warehouse-level (location dimension exists in entity but not exposed in UI).
 - Inventory controller uses direct DbContext reads for lists/options (consistent with existing controllers); service handles posting rules.
+
+## 2026-12-08 - Milestone 5 (Sales) implementation
+
+### M5-A Sales domain and reservation support (ea9dfd1)
+- Added sales domain entities/enums:
+  - src/MiniERP.Domain/Enums/SalesOrderStatus.cs: Draft, Submitted, Approved, Rejected, Reserved, PartiallyShipped, Shipped, Invoiced, Cancelled.
+  - src/MiniERP.Domain/Enums/CustomerInvoiceStatus.cs: Posted, PartiallyPaid, Paid, Cancelled.
+  - src/MiniERP.Domain/Entities/Sales/SalesOrder.cs: company-scoped aggregate root; header update/line replacement allowed only in Draft; submit checks non-empty lines and optional credit limit; approve/reject from Submitted; reserve transitions (Approved/Reserved) with line reservation tracking; shipment/invoice transitions enforce shipped-vs-reserved and invoiced-vs-shipped quantity rules; cancel blocked after partial/full shipment or invoicing.
+  - src/MiniERP.Domain/Entities/Sales/SalesOrderLine.cs: quantity/discount validation, line amount calculation, reserved/shipped/invoiced quantities, reservation id linkage, remaining/remaining-to-invoice helpers.
+  - src/MiniERP.Domain/Entities/Sales/CustomerInvoice.cs + CustomerInvoiceLine.cs: invoice creation from shipped sales lines, totals, due date, posted/partially paid/paid status, payment application guards.
+- Added permissions in src/MiniERP.Application/Common/Security/Permissions.cs: sales.salesorders.read/manage/approve, sales.customerinvoices.read/manage.
+- Extended inventory reservation support:
+  - src/MiniERP.Application/Common/Interfaces/IInventoryService.cs: added ReleaseReservationAsync and ConsumeReservationAsync; ReserveAsync now returns InventoryReservation.
+  - src/MiniERP.Domain/Entities/Inventory/InventoryReservation.cs: supports partial consumption (Consume(quantity)) and transitions to Consumed when fully consumed.
+  - src/MiniERP.Infrastructure/Services/InventoryService.cs: reserve returns reservation entity; release no-ops if not active; consume validates active/quantity, decrements on-hand reserved quantity, consumes reservation, and writes inventory issue transaction (Shipment issue (reserved)).
+
+### M5-B Sales persistence (8619d87)
+- src/MiniERP.Infrastructure/Persistence/MiniErpDbContext.cs: added DbSet<SalesOrder>, DbSet<SalesOrderLine>, DbSet<CustomerInvoice>, DbSet<CustomerInvoiceLine>.
+- Added EF configurations:
+  - SalesOrderConfiguration: Sales.SalesOrders, unique company/order number, string status, decimal precision, customer/warehouse FKs, lines cascade.
+  - SalesOrderLineConfiguration: Sales.SalesOrderLines, unique (SalesOrderId, LineNumber), decimal precision, product FK restrict.
+  - CustomerInvoiceConfiguration: Sales.CustomerInvoices, unique company/invoice number, FKs to order/customer, lines cascade.
+  - CustomerInvoiceLineConfiguration: Sales.CustomerInvoiceLines, FKs to invoice/sales order line/product restrict.
+- Added migration src/MiniERP.Infrastructure/Persistence/Migrations/20261208000111_SalesOrders.cs (+ designer) creating Sales schema/tables/indexes/FKs.
+
+### M5-C Sales web UI / workflow (d776e68, 25c6699)
+- src/MiniERP.Web/ViewModels/SalesOrderViewModels.cs: list/edit/details/shipment view models for sales orders and lines.
+- src/MiniERP.Web/ViewModels/CustomerInvoiceViewModels.cs: list/details/payment display view models.
+- src/MiniERP.Web/Controllers/SalesOrdersController.cs (company-scoped, permission-gated):
+  - Index/Details/Create/Edit for draft sales orders (customer/product/warehouse/currency validation; company-scoped lookups).
+  - Workflow actions: Submit (credit limit check via customer), Approve/Reject (Submitted only), Cancel.
+  - Reserve: requires Approved + default warehouse; creates/uses inventory reservations per line via IInventoryService.ReserveAsync; saves after reserve to obtain reservation RecId; applies reservation to sales line; marks order Reserved; wraps in DB transaction for relational providers (skips transaction for EF InMemory tests).
+  - Ship: validates reserved/partially shipped state; posts selected quantities by consuming reservations (ConsumeReservationAsync) and applying shipment quantities to lines; transactional for relational providers.
+  - CreateInvoice: creates customer invoice (CI number sequence) from shipped-but-not-invoiced quantities, applies invoice quantities to sales order lines, saves invoice and order state.
+  - Cancel hardened after initial delivery: releases active unshipped reservations before cancelling and persists in a transaction when relational.
+- src/MiniERP.Web/Controllers/CustomerInvoicesController.cs: company-scoped invoice list/details and RegisterPayment action (permission-gated manage).
+- Views:
+  - Views/SalesOrders/Index.cshtml, Edit.cshtml, Details.cshtml, Ship.cshtml.
+  - Views/CustomerInvoices/Index.cshtml, Details.cshtml (includes payment form).
+- src/MiniERP.Web/Views/Shared/_Layout.cshtml: added Sales nav dropdown (Sales orders / Customer invoices) gated by permissions.
+- src/MiniERP.Web/Infrastructure/MiniErpWebSeeder.cs: seeds SO and CI number sequences for USMF.
+
+### M5-D Integration test and verification (10a313e)
+- Added 	ests/MiniERP.IntegrationTests/Web/SalesOrderTests.cs end-to-end test SalesOrder_FullFlow_ReserveShipInvoicePayment:
+  - Seeds data, creates on-hand inventory via inventory service.
+  - Creates sales order through MVC endpoint, submits/approves/reserves/ships via HTTP endpoints with antiforgery tokens.
+  - Creates customer invoice from sales order and registers payment.
+  - Asserts DB state: order Reserved then Invoiced, line reserved/shipped/invoiced quantities, invoice total/paid/status Paid, on-hand reduced and reservation released.
+- Debug/fix during M5 verification:
+  - Initial failure showed reserve action redirected with "Only approved sales orders..." because reserve updated line reservations then called MarkReserved() which re-validated status; after ApplyReservation set status to Reserved this caused an invalid transition.
+  - Fix in SalesOrdersController.Reserve: only call MarkReserved() when status is still Approved (defensive guard); keep transactional save/commit.
+  - Integration test was also adjusted during diagnosis and then cleaned to remove temporary HTML debug artifact write.
+- Build/test evidence:
+  - dotnet test tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj --filter FullyQualifiedName~SalesOrderTests passed (1/1) after fix.
+  - dotnet test MiniERP.slnx passed: 18 unit, 18 integration, 2 architecture (38 total).
+
+### M5 status summary
+- Delivered: sales order lifecycle (create/edit/submit/approve/reject/cancel), inventory reservation on reserve, shipment posting consuming reservations, customer invoice creation from shipped quantities, customer payment registration, company scoping/permissions/navigation/tests.
+- Deferred: quotations UI/workflow, richer pricing/tax/discount rules, partial invoice UI controls beyond shipped-remaining logic, returns/credit memos, AR ledger posting and finance integration.

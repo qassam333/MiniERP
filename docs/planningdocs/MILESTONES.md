@@ -93,10 +93,22 @@ Inventory ledger, on-hand balances, reservations, adjustments, transfers, valuat
 
 - Location/bin-level on-hand, reservation release/consume UI, ATP calculation, valuation/costing, movement reports.
 
-## M5 �?" Sales �?" Planned
+## M5 - Sales (Done, 2026-12-08)
 
-Quotations, sales orders, approvals, reservations, shipments, customer invoices, payments.
+Quotations/sales orders, approvals, reservations, shipments, customer invoices, payments.
 
+### Delivered
+
+- Sales domain: SalesOrder/SalesOrderLine/CustomerInvoice/CustomerInvoiceLine with status transitions (Draft -> Submitted -> Approved/Rejected -> Reserved -> PartiallyShipped/Shipped -> Invoiced, plus Cancelled) and quantity guards (reserve/ship/invoice cannot exceed ordered/reserved/shipped).
+- Inventory integration: reservation service extended with ReleaseReservationAsync/ConsumeReservationAsync (partial consumption supported); sales reserve creates inventory reservations, shipment consumes reservations and posts issue transactions, cancel releases unshipped reservations.
+- Persistence: EF Core Sales schema configs + migration 20261208000111_SalesOrders; number sequences seeded for SO and CI.
+- Web UI: sales orders list/create/edit/details/ship screens and workflow actions (submit/approve/reject/reserve/ship/invoice/cancel); customer invoices list/details and payment registration; permission-aware Sales navigation.
+- Security/permissions: sales.salesorders.read/manage/approve and sales.customerinvoices.read/manage.
+- Tests: integration test SalesOrder_FullFlow_ReserveShipInvoicePayment covers create->submit->approve->reserve->ship->invoice->payment and verifies inventory/on-hand/reservation effects.
+
+### Deferred
+
+- Sales quotations UI/end-to-end flow (domain placeholder only), credit-limit policy UI, partial/multi-shipment invoicing rules beyond current flow, returns/credit notes, pricing/tax engine, AR posting to finance ledger.
 ## M6 �?" Finance �?" Planned
 
 Chart of accounts, journals, posting profiles, ledger entries, AP/AR, financial statements.
