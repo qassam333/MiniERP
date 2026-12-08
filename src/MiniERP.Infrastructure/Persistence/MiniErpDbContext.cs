@@ -1,9 +1,10 @@
-﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using MiniERP.Domain.Entities.Core;
 using MiniERP.Domain.Entities.Inventory;
 using MiniERP.Domain.Entities.Procurement;
+using MiniERP.Domain.Entities.Sales;
 using MiniERP.Domain.Entities.System;
 using MiniERP.Infrastructure.Identity;
 
@@ -41,6 +42,12 @@ public sealed class MiniErpDbContext : IdentityDbContext<ApplicationUser>
     public DbSet<ProductReceiptLine> ProductReceiptLines => Set<ProductReceiptLine>();
     public DbSet<VendorInvoice> VendorInvoices => Set<VendorInvoice>();
     public DbSet<VendorInvoiceLine> VendorInvoiceLines => Set<VendorInvoiceLine>();
+
+    // Sales
+    public DbSet<SalesOrder> SalesOrders => Set<SalesOrder>();
+    public DbSet<SalesOrderLine> SalesOrderLines => Set<SalesOrderLine>();
+    public DbSet<CustomerInvoice> CustomerInvoices => Set<CustomerInvoice>();
+    public DbSet<CustomerInvoiceLine> CustomerInvoiceLines => Set<CustomerInvoiceLine>();
 
     protected override void OnModelCreating(ModelBuilder builder)
     {
