@@ -1,0 +1,11 @@
+﻿@model MiniERP.Web.ViewModels.FinanceSummaryViewModel
+@{ ViewData["Title"] = "Finance summary"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Finance summary</h1><p class="text-muted mb-0">Trial balance and recent posted ledger entries.</p></div><div class="d-flex gap-2"><a class="btn btn-outline-secondary" asp-controller="Ledger" asp-action="Index">Full ledger</a><a class="btn btn-outline-secondary" asp-action="Dashboard">Dashboard</a></div></div>
+<h2 class="h6">Trial balance</h2>
+<table class="table table-sm table-striped align-middle mb-4"><thead><tr><th>Account</th><th>Name</th><th>Type</th><th class="text-end">Debit</th><th class="text-end">Credit</th><th class="text-end">Balance</th></tr></thead><tbody>
+@foreach (var r in Model.TrialBalance){<tr><td>@r.AccountNumber</td><td>@r.AccountName</td><td>@r.AccountType</td><td class="text-end">@r.Debit.ToString("N2")</td><td class="text-end">@r.Credit.ToString("N2")</td><td class="text-end">@r.Balance.ToString("N2")</td></tr>}
+</tbody><tfoot><tr><th colspan="3" class="text-end">Total</th><th class="text-end">@Model.TotalDebit.ToString("N2")</th><th class="text-end">@Model.TotalCredit.ToString("N2")</th><th></th></tr></tfoot></table>
+<h2 class="h6">Recent ledger entries</h2>
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Date</th><th>Account</th><th>Description</th><th>Source</th><th class="text-end">Debit</th><th class="text-end">Credit</th></tr></thead><tbody>
+@foreach (var e in Model.RecentEntries){<tr><td>@e.PostingDate.ToString("yyyy-MM-dd")</td><td>@e.AccountNumber - @e.AccountName</td><td>@e.Description</td><td>@e.SourceType @e.SourceNumber</td><td class="text-end">@e.DebitAmount.ToString("N2")</td><td class="text-end">@e.CreditAmount.ToString("N2")</td></tr>}
+</tbody></table>

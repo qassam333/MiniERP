@@ -1,0 +1,6 @@
+﻿@model IReadOnlyList<MiniERP.Web.ViewModels.PurchasingSummaryRowViewModel>
+@{ ViewData["Title"] = "Purchasing summary"; }
+<div class="d-flex justify-content-between align-items-center mb-3"><div><h1 class="h3 mb-1">Purchasing summary</h1><p class="text-muted mb-0">Vendor invoices with source purchase order.</p></div><a class="btn btn-outline-secondary" asp-action="Dashboard">Dashboard</a></div>
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Invoice</th><th>Vendor</th><th>Purchase order</th><th>Invoice date</th><th class="text-end">Total</th><th>Status</th></tr></thead><tbody>
+@foreach (var r in Model){<tr><td>@r.InvoiceNumber</td><td>@r.Vendor</td><td>@r.PurchaseOrder</td><td>@r.InvoiceDate.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Total.ToString("N2")</td><td>@r.Status</td></tr>}
+</tbody></table>

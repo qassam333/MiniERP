@@ -77,6 +77,9 @@ public static class Permissions
     public const string WorkflowManage = "workflow.manage";
     public const string WorkflowApprove = "workflow.approve";
 
+    // Reporting
+    public const string ReportsView = "reports.view";
+
     public static readonly IReadOnlyList<PermissionDescriptor> All = new[]
     {
         new PermissionDescriptor(UsersManage, "Manage users"),
@@ -123,11 +126,14 @@ public static class Permissions
 
         new PermissionDescriptor(HrManage, "Manage departments, positions, and employees"),
         new PermissionDescriptor(WorkflowManage, "Manage workflow definitions"),
-        new PermissionDescriptor(WorkflowApprove, "Approve or reject workflow assignments")
+        new PermissionDescriptor(WorkflowApprove, "Approve or reject workflow assignments"),
+
+        new PermissionDescriptor(ReportsView, "View dashboards and reports")
     };
 
     public static string GetPolicyName(string permission) => "Permission:" + permission;
 }
 
 public sealed record PermissionDescriptor(string Value, string DisplayName);
+
 

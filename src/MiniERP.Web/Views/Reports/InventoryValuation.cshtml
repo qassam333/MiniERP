@@ -1,0 +1,9 @@
+﻿@model IReadOnlyList<MiniERP.Web.ViewModels.InventoryValuationRowViewModel>
+@{ ViewData["Title"] = "Inventory valuation"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h1 class="h3 mb-1">Inventory valuation</h1><p class="text-muted mb-0">On-hand quantities valued at product purchase price (active company).</p></div>
+  <div class="d-flex gap-2"><a class="btn btn-outline-secondary" asp-action="ExportInventoryValuation">Export CSV</a><a class="btn btn-outline-secondary" asp-action="Dashboard">Dashboard</a></div>
+</div>
+<table class="table table-sm table-striped align-middle"><thead><tr><th>Product</th><th>Name</th><th>Warehouse</th><th>Location</th><th class="text-end">On hand</th><th class="text-end">Reserved</th><th class="text-end">Available</th><th class="text-end">Unit cost</th><th class="text-end">Value</th></tr></thead><tbody>
+@foreach (var r in Model){<tr><td>@r.ProductNumber</td><td>@r.ProductName</td><td>@r.Warehouse</td><td>@r.Location</td><td class="text-end">@r.OnHand.ToString("N2")</td><td class="text-end">@r.Reserved.ToString("N2")</td><td class="text-end">@r.Available.ToString("N2")</td><td class="text-end">@r.UnitCost.ToString("N2")</td><td class="text-end">@r.Value.ToString("N2")</td></tr>}
+</tbody><tfoot><tr><th colspan="8" class="text-end">Total value</th><th class="text-end">@Model.Sum(x => x.Value).ToString("N2")</th></tr></tfoot></table>

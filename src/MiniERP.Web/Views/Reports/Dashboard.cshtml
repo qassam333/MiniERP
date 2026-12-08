@@ -1,0 +1,43 @@
+@model MiniERP.Web.ViewModels.ReportsDashboardViewModel
+@{ ViewData["Title"] = "Dashboard"; }
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div><h1 class="h3 mb-1">Dashboard</h1><p class="text-muted mb-0">Operational and financial KPIs for the active company.</p></div>
+  <div><a class="btn btn-outline-secondary" asp-action="InventoryValuation">Inventory valuation</a></div>
+</div>
+@if (TempData["Error"] is string err) { <div class="alert alert-warning">@err</div> }
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Inventory value</div><div class="h4 mb-0">@Model.InventoryValue.ToString("N2")</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Open payables</div><div class="h4 mb-0">@Model.OpenPayables.ToString("N2")</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Open receivables</div><div class="h4 mb-0">@Model.OpenReceivables.ToString("N2")</div></div></div></div>
+  <div class="col-6 col-lg-3"><div class="card h-100"><div class="card-body"><div class="text-muted small">Ledger debit / credit</div><div class="h4 mb-0">@Model.LedgerDebit.ToString("N2") / @Model.LedgerCredit.ToString("N2")</div></div></div></div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Open POs</div><div class="h4 mb-0">@Model.OpenPurchaseOrders</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Open SOs</div><div class="h4 mb-0">@Model.OpenSalesOrders</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Pending workflows</div><div class="h4 mb-0">@Model.PendingWorkflows</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Vendor invoices posted</div><div class="h4 mb-0">@Model.OpenVendorInvoices</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Customer invoices open</div><div class="h4 mb-0">@Model.OpenCustomerInvoices</div></div></div></div>
+  <div class="col-6 col-lg-2"><div class="card h-100"><div class="card-body"><div class="text-muted small">Active employees / products</div><div class="h4 mb-0">@Model.ActiveEmployees / @Model.ActiveProducts</div></div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <h2 class="h6">Purchase orders by status</h2>
+    <table class="table table-sm table-striped"><thead><tr><th>Status</th><th class="text-end">Count</th><th class="text-end">Amount</th></tr></thead><tbody>
+    @foreach (var r in Model.PurchaseOrderStatuses){<tr><td>@r.Status</td><td class="text-end">@r.Count</td><td class="text-end">@r.Amount.ToString("N2")</td></tr>}
+    </tbody></table>
+  </div>
+  <div class="col-lg-6">
+    <h2 class="h6">Sales orders by status</h2>
+    <table class="table table-sm table-striped"><thead><tr><th>Status</th><th class="text-end">Count</th><th class="text-end">Amount</th></tr></thead><tbody>
+    @foreach (var r in Model.SalesOrderStatuses){<tr><td>@r.Status</td><td class="text-end">@r.Count</td><td class="text-end">@r.Amount.ToString("N2")</td></tr>}
+    </tbody></table>
+  </div>
+</div>
+
+<h2 class="h6">Recent documents</h2>
+<table class="table table-sm table-striped"><thead><tr><th>Type</th><th>Number</th><th>Counterparty</th><th>Date</th><th class="text-end">Amount</th><th>Status</th></tr></thead><tbody>
+@foreach (var r in Model.RecentDocuments){<tr><td>@r.Type</td><td>@r.Number</td><td>@r.Counterparty</td><td>@r.Date.ToString("yyyy-MM-dd")</td><td class="text-end">@r.Amount.ToString("N2")</td><td>@r.Status</td></tr>}
+</tbody></table>

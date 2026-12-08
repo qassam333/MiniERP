@@ -45,6 +45,7 @@
     var canHr = isAuthenticated && await CanAsync(Permissions.HrManage);
     var canWorkflowManage = isAuthenticated && await CanAsync(Permissions.WorkflowManage);
     var canWorkflowApprove = isAuthenticated && await CanAsync(Permissions.WorkflowApprove);
+    var canReports = isAuthenticated && await CanAsync(Permissions.ReportsView);
 }
 <!DOCTYPE html>
 <html lang="en">
@@ -120,7 +121,19 @@
                                 </ul>
                             </li>
                         }
-                        @if (hasFinance)
+                        @if (canReports)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Reports</a>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="Dashboard">Dashboard</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="InventoryValuation">Inventory valuation</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="SalesSummary">Sales summary</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="PurchasingSummary">Purchasing summary</a></li>
+                                    <li><a class="dropdown-item" asp-controller="Reports" asp-action="FinanceSummary">Finance summary</a></li>
+                                </ul>
+                            </li>
+                        }                        @if (hasFinance)
                         {
                             <li class="nav-item dropdown">
                                 <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Finance</a>
