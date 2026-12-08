@@ -4,13 +4,25 @@ AX 2012-inspired enterprise resource planning portfolio project built with C#, A
 
 ## Status
 
-Milestone 1 (Foundation) complete. The solution has a working authenticated, multi-company foundation: EF Core SQL Server persistence with migrations, ASP.NET Core Identity, server-side company context, audit logging, number sequences, and system administration screens (companies, users, roles/permissions, currencies, settings, audit log). Business modules will be implemented incrementally following `docs/MASTER_PLAN.md` and `docs/planningdocs/MILESTONES.md`.
+Milestones M0-M9 are implemented. The solution is a working, multi-company, permission-gated modular monolith covering system administration, master data, procurement, inventory, sales, finance, HR/workflow, and reporting. See `docs/planningdocs/MILESTONES.md` for the milestone breakdown and `docs/planningdocs/detailedprogress.md` for line-level implementation notes.
+
+## Feature highlights
+
+- **Foundation/system**: ASP.NET Core Identity sign-in, role/permission claims (`Permission:<value>`), server-side active-company context validated against user assignments, audit log, number sequences, currencies, application settings.
+- **Master data**: products, product categories, units of measure, customers, vendors, warehouses, locations.
+- **Procurement**: purchase orders (draft -> submitted -> approved -> confirmed), product receipts, vendor invoices with over-invoice guards, three-way matching to receipts.
+- **Inventory**: on-hand, inventory transactions, adjustments, transfers, reservations.
+- **Sales**: sales orders (reserve -> ship -> invoice), customer invoices, payments, cancel/release behavior.
+- **Finance**: chart of accounts, general journals with balanced validation, posting to immutable ledger entries, trial balance, ledger inquiry, AP/AR open-document views.
+- **HR/workflow**: departments, positions, employees; workflow definitions with a single approval step; workflow assignments with approve/reject and decision metadata; purchase-order submit-to-workflow.
+- **Reporting**: dashboard KPIs (inventory value, open AP/AR, ledger totals, open documents, pending workflows), inventory valuation with CSV export, sales summary, purchasing summary, finance summary.
+- **Quality**: unit tests, WebApplicationFactory integration tests (full document flows and company isolation), architecture tests enforcing dependency direction, security headers, `/health` endpoint, Dockerfile, docker-compose, GitHub Actions CI.
 
 ## Tech stack
 
-- .NET 10 (target framework) / .NET SDK 11 (local SDK)
+- .NET 10 (target framework) / .NET SDK 11 (pinned via `global.json`)
 - ASP.NET Core MVC (Razor Views)
-- Entity Framework Core + SQL Server (migrations)
+- Entity Framework Core + SQL Server (migrations). Tests use EF InMemory.
 - ASP.NET Core Identity
 - xUnit + WebApplicationFactory
 
@@ -28,14 +40,11 @@ tests/
   MiniERP.IntegrationTests/
   MiniERP.ArchitectureTests/
 docs/
-  MASTER_PLAN.md
-  architecture/
-  database/
-  workflows/
-  ax-mapping/
+  planningdocs/           MASTER_PLAN, MILESTONES, detailed progress
+  architecture/ database/ workflows/ ax-mapping/
 ```
 
-## Architecture rules
+### Architecture rules
 
 - `MiniERP.Domain` has no dependencies on other MiniERP projects.
 - `MiniERP.Application` depends on `Domain`.
@@ -47,49 +56,71 @@ docs/
 
 ### Prerequisites
 
-- .NET SDK 10+ (project currently targets `net10.0`)
-- SQL Server (for later phases)
+- .NET SDK 11 (or a compatible SDK satisfying `global.json`)
+- SQL Server / LocalDB for the development database
 
-### Build
+### Build and test
 
 ```powershell
 dotnet build MiniERP.slnx
-```
-
-### Test
-
-```powershell
 dotnet test MiniERP.slnx
 ```
 
-### Run
+### Run locally
 
 ```powershell
-dotnet run --project src/MiniERP.Web/MiniERP.Web.csproj
+dotnet run --project src/MiniERP.Web
 ```
 
-Then open the URL shown in the console (default ASP.NET Core local URL).
+In Development the app applies EF migrations and seeds demo data automatically.
 
-The database is created and migrated automatically on startup in development. The development seed creates the `USMF` company, core roles, currencies, settings, number sequences, and an administrator account:
+### Demo credentials
 
-- Email: `admin@minierp.local`
+- URL: `https://localhost:7xxx` (see console output)
+- Company: `USMF`
+- User: `admin@minierp.local`
 - Password: `Admin123!`
 
-### Migrations
-
-The repository pins `dotnet-ef` as a local tool (`dotnet-tools.json`):
+## Run with Docker
 
 ```powershell
-dotnet tool restore
-dotnet tool run dotnet-ef migrations add <Name> --project src/MiniERP.Infrastructure --startup-project src/MiniERP.Web --output-dir Persistence/Migrations
+docker compose up --build
 ```
+
+- Web UI: <http://localhost:8080>
+- SQL Server: `localhost,14333` (SA password from `SQL_SA_PASSWORD`, default `YourStrong!Passw0rd`)
+- The compose stack sets `Database__AutoMigrate=true` so the schema and demo data are created on first start.
+
+Override the SA password:
+
+```powershell
+$env:SQL_SA_PASSWORD = "MyStrong!Passw0rd"
+docker compose up --build
+```
+
+## Configuration
+
+Key settings (appsettings / environment variables):
+
+- `ConnectionStrings:DefaultConnection` – SQL Server connection string.
+- `Database:AutoMigrate` – apply migrations + seed on startup (defaults to true only in Development).
+- `Security:EnableHttpsRedirection` – set to `false` for plain-HTTP container hosting.
+
+Authentication and authorization are server-side: the active company is stored in the session and validated against the signed-in user's `UserCompanies` assignments. Controllers are protected by permission policies named `Permission:<permission>`; the `Administrator` role implicitly holds every permission.
+
+## Quality and CI
+
+- Test suites: unit (domain rules), integration (HTTP flows + company isolation), architecture (layer dependencies).
+- `Dockerfile` and `docker-compose.yml` provide a SQL Server-backed deployment.
+- `.github/workflows/ci.yml` restores, builds, tests, and builds the container image on push/PR to `main`.
 
 ## Documentation
 
-- [Master plan](docs/MASTER_PLAN.md)
-- [Delivery milestones](docs/planningdocs/MILESTONES.md)
-- [AX 2012 mapping (placeholder)](docs/ax-mapping/AX-2012-MAPPING.md)
+- `docs/planningdocs/MASTER_PLAN.md` – scope and architecture decisions.
+- `docs/planningdocs/MILESTONES.md` – delivered milestones M0-M9 and deferred items.
+- `docs/planningdocs/detailedprogress.md` – detailed, commit-linked implementation log.
+- `docs/planningdocs/detailedprogress` – synced copy.
 
-## Scope note
+## Known deferrals
 
-This project is inspired by Microsoft Dynamics AX 2012 concepts for learning and portfolio purposes. It does not implement the AX runtime, X++, MorphX/AOT, or AX database compatibility.
+Reported in the milestone docs and intentionally out of scope for this portfolio cut: financial dimensions/posting profiles, period close controls, multi-currency revaluation, automatic source-document GL posting, multi-step/conditional workflows, PDF exports, and scheduled report delivery.

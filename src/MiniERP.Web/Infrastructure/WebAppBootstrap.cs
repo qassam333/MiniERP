@@ -1,8 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using MiniERP.Infrastructure.Persistence;
-using MiniERP.Web.Infrastructure;
 
-namespace MiniERP.Web;
+namespace MiniERP.Web.Infrastructure;
 
 public static class WebAppBootstrap
 {
@@ -17,7 +16,8 @@ public static class WebAppBootstrap
             return;
         }
 
-        if (!app.Environment.IsDevelopment())
+        var autoMigrate = app.Configuration.GetValue("Database:AutoMigrate", app.Environment.IsDevelopment());
+        if (!autoMigrate)
             return;
 
         await db.Database.MigrateAsync();

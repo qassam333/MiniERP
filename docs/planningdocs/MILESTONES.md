@@ -154,10 +154,24 @@ Operational and financial reporting from real data.
 ### Deferred
 
 - PDF export, date-range filters, multi-company comparative reports, scheduled report delivery.
-## M9 �?" Quality & Deployment �?" Planned
+## M9 - Quality & Deployment (Done, 2026-12-08)
 
-Critical scenario tests, security hardening, Docker, CI, docs, screenshots, demo.
+Hardening, deployment, CI, and final verification.
 
+### Delivered
+
+- Security headers middleware (X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy), HSTS outside Development, and configurable HTTPS redirection (Security:EnableHttpsRedirection).
+- Anonymous GET /health endpoint reporting database connectivity.
+- Startup bootstrap now supports Database:AutoMigrate outside Development so container deployments can migrate/seed on first run.
+- Dockerfile (multi-stage SDK -> ASP.NET runtime), .dockerignore, and docker-compose.yml with SQL Server 2022, healthcheck, persistent volume, and app on port 8080.
+- GitHub Actions CI (uild-and-test + docker-build jobs) for pushes/PRs to main.
+- Documentation refresh: README (features, demo credentials, Docker, config, test suite), docs/DEPLOYMENT.md.
+- Test: PlatformHealthTests verifies the anonymous health endpoint and security headers.
+- Final verification: dotnet test MiniERP.slnx passes 18 unit + 2 architecture + 22 integration (42 total).
+
+### Deferred
+
+- Screenshot assets, hosted demo tenancy, load/performance benchmarking, penetration test, localization.
 ## Commit convention
 
 Examples used in this repository:
