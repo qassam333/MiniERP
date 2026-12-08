@@ -109,10 +109,21 @@ Quotations/sales orders, approvals, reservations, shipments, customer invoices, 
 ### Deferred
 
 - Sales quotations UI/end-to-end flow (domain placeholder only), credit-limit policy UI, partial/multi-shipment invoicing rules beyond current flow, returns/credit notes, pricing/tax engine, AR posting to finance ledger.
-## M6 �?" Finance �?" Planned
+## M6 - Finance (Done, 2026-12-08)
 
-Chart of accounts, journals, posting profiles, ledger entries, AP/AR, financial statements.
+Chart of accounts, journals, posting, ledger, AP/AR views.
 
+### Delivered
+
+- Finance domain: MainAccount (account type/number/name/system flag), GeneralJournal/GeneralJournalLine (draft/post, balanced validation), LedgerEntry (source-linked posting record).
+- Persistence: EF Core Finance schema configs + migration 20261208015508_FinanceLedger; seeded default chart of accounts (Cash/Bank, AR, Inventory, AP, GRNI, Equity, Revenue, COGS, Expense) and JV number sequence.
+- Web UI: Chart of Accounts CRUD, General Journals create/edit/details/post, Ledger page with trial balance + recent entries + AP/AR open-document views; permission-aware Finance nav.
+- Security/permissions: inance.accounts.manage, inance.journals.read/manage/post, inance.ledger.view.
+- Tests: integration test FinanceJournalTests.Admin_CanPostBalancedJournal_AndLedgerTrialBalanceUpdates verifies posting creates balanced ledger entries.
+
+### Deferred
+
+- Financial dimensions, posting profiles, period close/open controls, source-document auto-posting (GRN/vendor/customer invoices), payment journals/settlements, reversals, multi-currency revaluation.
 ## M7 �?" Workflow & HR �?" Planned
 
 Workflow definitions/instances/assignments/history; employees, departments, positions.

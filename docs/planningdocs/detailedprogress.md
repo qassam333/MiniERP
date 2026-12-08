@@ -791,3 +791,23 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 ### M5 status summary
 - Delivered: sales order lifecycle (create/edit/submit/approve/reject/cancel), inventory reservation on reserve, shipment posting consuming reservations, customer invoice creation from shipped quantities, customer payment registration, company scoping/permissions/navigation/tests.
 - Deferred: quotations UI/workflow, richer pricing/tax/discount rules, partial invoice UI controls beyond shipped-remaining logic, returns/credit memos, AR ledger posting and finance integration.
+## 2026-12-08 - Milestone 6 (Finance) implementation
+
+### M6-A Finance domain + persistence (3729c2)
+- Added finance domain: MainAccount (account number/name/type, active/system), GeneralJournal/GeneralJournalLine (draft update/replace lines, balanced validation, post marker), LedgerEntry (posting date/account/debit/credit/source/reference).
+- Added enums: MainAccountType, JournalStatus, LedgerEntrySourceType.
+- Added EF configurations in src/MiniERP.Infrastructure/Persistence/Configurations/Finance/* (Finance schema tables, keys, precision, FKs, indexes) and DbSets in MiniErpDbContext.
+- Added migration 20261208015508_FinanceLedger.
+
+### M6-B Finance UI/workflow (3729c2)
+- Added permissions: inance.accounts.manage, inance.journals.read/manage/post, inance.ledger.view.
+- Added controllers/views/viewmodels: ChartOfAccounts (CRUD), GeneralJournals (create/edit/details/post; posting creates balanced ledger entries), Ledger (trial balance, AP open vendor invoices, AR open customer invoices, recent ledger entries).
+- Updated nav (_Layout.cshtml) and seeder (MiniErpWebSeeder) to expose Finance menu and seed default chart of accounts (1000/1100/1200/2000/2100/3000/4000/5000/6000, JV sequence already present).
+
+### M6-C Verification (3729c2)
+- dotnet test tests/MiniERP.IntegrationTests/MiniERP.IntegrationTests.csproj --filter FullyQualifiedName~FinanceJournalTests passed (1/1).
+- dotnet test MiniERP.slnx passed: 18 unit, 19 integration, 2 architecture (39 total).
+
+### M6 status summary
+- Delivered: chart of accounts, manual general journal posting to immutable ledger entries, trial balance, basic AP/AR views.
+- Deferred: dimensions/posting profiles/period control, automatic source-document postings, settlements/payments journals, reversals, multi-currency revaluation.
