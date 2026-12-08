@@ -833,3 +833,24 @@ Reason: Proves M2 screens work end-to-end and company isolation is enforced serv
 ### M7 status summary
 - Delivered: departments/positions/employees, workflow definitions with single approval step, pending/approved/rejected assignment tracking, PO submit-to-workflow and approval UI.
 - Deferred: multi-step/conditional routing by role, automatic document state transitions from approvals, notifications/delegation.
+
+## 2026-12-08 - Milestone 8 (Reporting & Dashboard) implementation
+
+### M8-A Reports backend (M8 commit)
+- Added permission eports.view (+ descriptor registration) so the new pages and nav resolve.
+- Added ReportsController with Dashboard, InventoryValuation, ExportInventoryValuation, SalesSummary, PurchasingSummary, FinanceSummary.
+- Dashboard aggregates real data: inventory value (on-hand x BasePurchasePrice), open AP (non-cancelled vendor invoices), open AR (total - paid on non-cancelled customer invoices), ledger debit/credit, open PO/SO counts, pending workflow assignments, active employees/products, status groupings, and recent documents.
+- Inventory valuation joins InventoryOnHands -> Products/Warehouses/Locations and exports CSV with invariant numeric formatting and proper quoting.
+
+### M8-B Reports UI (M8 commit)
+- Added Reports view models (ReportsDashboardViewModel, InventoryValuationRowViewModel, SalesSummaryRowViewModel, PurchasingSummaryRowViewModel, FinanceSummaryViewModel).
+- Added Razor views Dashboard, InventoryValuation, SalesSummary, PurchasingSummary, FinanceSummary with totals, status tables, and export button.
+- Added Reports nav dropdown gated by eports.view.
+
+### M8-C Verification (M8 commit)
+- ReportsTests.Admin_CanViewDashboard_AndExportInventoryValuationCsv passes (dashboard renders KPIs, CSV content type/header verified).
+- dotnet test MiniERP.slnx: 18 unit, 2 architecture, 21 integration (41 total) all pass.
+
+### M8 status summary
+- Delivered: real-data dashboard KPIs, four operational/financial reports, inventory valuation CSV export.
+- Deferred: PDF export, date-range filters, cross-company comparatives, scheduled delivery.

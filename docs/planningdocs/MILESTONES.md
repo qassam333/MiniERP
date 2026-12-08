@@ -139,10 +139,21 @@ Workflow definitions/assignments/approvals and HR master data.
 ### Deferred
 
 - Multi-step/conditional workflows, role-based step routing, document auto-transitions from approvals, notifications, delegation.
-## M8 �?" Reporting & Dashboard �?" Planned
+## M8 - Reporting & Dashboard (Done, 2026-12-08)
 
-Operational/financial reports, dashboard KPIs, PDF exports from real data.
+Operational and financial reporting from real data.
 
+### Delivered
+
+- Permission eports.view; Reports nav dropdown gated by policy.
+- Dashboard: inventory value, open AP/AR, ledger debit/credit totals, open PO/SO counts, pending workflows, active employees/products, posted/open invoice counts, status breakdown tables, recent documents across PO/SO/vendor invoices.
+- Reports: inventory valuation (on-hand x purchase price per warehouse/location), sales summary (customer invoices with paid/open balances), purchasing summary (vendor invoices with source PO), finance summary (trial balance + recent entries).
+- CSV export for inventory valuation (/Reports/ExportInventoryValuation).
+- Test: ReportsTests.Admin_CanViewDashboard_AndExportInventoryValuationCsv verifies dashboard and CSV export.
+
+### Deferred
+
+- PDF export, date-range filters, multi-company comparative reports, scheduled report delivery.
 ## M9 �?" Quality & Deployment �?" Planned
 
 Critical scenario tests, security hardening, Docker, CI, docs, screenshots, demo.
